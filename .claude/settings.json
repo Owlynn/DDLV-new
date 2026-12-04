@@ -1,0 +1,9 @@
+{
+  "extraKnownMarketplaces": {
+    "jay-i": { "source": { "source": "github", "repo": "Owlynn/jay-i" } }
+  },
+  "enabledPlugins": {
+    "catalogue-jay-i@jay-i": true,
+    "claude-seo@jay-i": true
+  }
+}
