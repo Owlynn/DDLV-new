@@ -116,7 +116,7 @@ body::after {
 }
 
 body::before {
-  background-image: url('assets/unnamed.png');
+  background-image: url('assets/unnamed.webp');
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
