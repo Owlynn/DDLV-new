@@ -202,7 +202,7 @@ export default function HomePage() {
 
       <div className="hero-logo-wrap">
         <Link href="/" className="flex items-center justify-center w-full max-w-[min(100vw,560px)] px-2 sm:px-4" aria-label="Donner de la Voix - Accueil">
-          <Image src="/assets/logo-ddlv.png" alt="Donner de la Voix - Voix & créativité" width={360} height={90} />
+          <Image src="/assets/logo-ddlv.png" alt="Donner de la Voix - Voix & créativité" width={360} height={90} priority />
         </Link>
       </div>
 

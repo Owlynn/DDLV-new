@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { sharedOpenGraph, sharedTwitter } from '@/lib/seo'
 import Link from 'next/link'
 import SocialBar from '@/components/SocialBar'
 import FaqCard from '@/components/FaqCard'
@@ -13,8 +14,8 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: url },
-  openGraph: { title, description, url },
-  twitter: { title, description },
+  openGraph: { ...sharedOpenGraph, title, description, url },
+  twitter: { ...sharedTwitter, title, description },
 }
 
 const faqItems = [

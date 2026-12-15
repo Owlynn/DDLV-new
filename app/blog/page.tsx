@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { sharedOpenGraph, sharedTwitter } from '@/lib/seo'
 import SocialBar from '@/components/SocialBar'
 import BlogGrid from '@/components/BlogGrid'
 import { supabase } from '@/lib/supabase-client'
@@ -9,11 +10,11 @@ const description = 'Articles sur le chant, l\'improvisation vocale et les circl
 const url = 'https://donnerdelavoix.fr/blog'
 
 export const metadata: Metadata = {
-  title,
+  title: { absolute: title },
   description,
   alternates: { canonical: url },
-  openGraph: { title, description, url },
-  twitter: { title, description },
+  openGraph: { ...sharedOpenGraph, title, description, url },
+  twitter: { ...sharedTwitter, title, description },
 }
 
 export const revalidate = 300

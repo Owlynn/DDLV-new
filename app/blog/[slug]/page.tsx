@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { sharedOpenGraph, sharedTwitter } from '@/lib/seo'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowLeft } from 'lucide-react'
@@ -36,6 +37,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     description,
     alternates: { canonical: url },
     openGraph: {
+      ...sharedOpenGraph,
       title,
       description,
       url,
@@ -44,6 +46,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       ...(post.cover_image ? { images: [{ url: post.cover_image }] } : {}),
     },
     twitter: {
+      ...sharedTwitter,
       title,
       description,
       ...(post.cover_image ? { images: [post.cover_image] } : {}),
