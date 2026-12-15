@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { sharedOpenGraph, sharedTwitter } from '@/lib/seo'
 import Image from 'next/image'
 import Link from 'next/link'
 import Script from 'next/script'
@@ -28,8 +29,8 @@ export const metadata: Metadata = {
   title: metaTitle,
   description: metaDescription,
   alternates: { canonical: metaUrl },
-  openGraph: { title: metaTitle, description: metaDescription, url: metaUrl },
-  twitter: { title: metaTitle, description: metaDescription },
+  openGraph: { ...sharedOpenGraph, title: metaTitle, description: metaDescription, url: metaUrl },
+  twitter: { ...sharedTwitter, title: metaTitle, description: metaDescription },
 }
 
 const piliers = [

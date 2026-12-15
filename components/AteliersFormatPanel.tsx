@@ -21,7 +21,7 @@ const ITEMS: BentoItem[] = [
   { kind: 'photo',  id: 'photo-1', src: '/assets/atelier%20(6).jpg', alt: 'Grand groupe en improvisation vocale',                                          size: 'bento-f-2x1' },
   { kind: 'format', id: 'circlesong-poesie',    label: 'Circlesong poésie',       subtitle: 'Voix, mots & impro.',                        badge: 'Stage',     tint: 'bento-tint-primary-light',size: 'bento-f-2x1' },
   { kind: 'format', id: 'circlesong-gestuelle', label: 'Circlesong gestuelle',    subtitle: 'Direction & gestes.',                        badge: 'Stage',     tint: 'bento-tint-mix',          size: 'bento-f-1x1' },
-  { kind: 'photo',  id: 'photo-2', src: '/assets/improvocale.png',  alt: 'Cercle d\'improvisation vocale vu du dessus',                                    size: 'bento-f-1x1' },
+  { kind: 'photo',  id: 'photo-2', src: '/assets/improvocale.webp',  alt: 'Cercle d\'improvisation vocale vu du dessus',                                    size: 'bento-f-1x1' },
   { kind: 'format', id: 'flashmob-improvise',   label: 'Flashmob improvisé',      subtitle: 'Performance dans la rue.',                   badge: 'Évènement', tint: 'bento-tint-accent',       size: 'bento-f-2x1' },
   { kind: 'format', id: 'coaching-personnalise',label: 'Coaching personnalisé',   subtitle: 'Journée sur mesure.',                        badge: 'Stage',     tint: 'bento-tint-teal',         size: 'bento-f-1x1' },
   { kind: 'photo',  id: 'photo-3', src: '/assets/atelier%20(4).jpg', alt: 'Cercle vocal en plein air',                                                       size: 'bento-f-1x1' },

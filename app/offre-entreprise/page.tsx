@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { sharedOpenGraph, sharedTwitter } from '@/lib/seo'
 import Link from 'next/link'
 import Image from 'next/image'
 import SocialBar from '@/components/SocialBar'
@@ -12,8 +13,8 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: url },
-  openGraph: { title, description, url },
-  twitter: { title, description },
+  openGraph: { ...sharedOpenGraph, title, description, url },
+  twitter: { ...sharedTwitter, title, description },
 }
 
 export default function OffreEntreprisePage() {

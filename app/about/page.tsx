@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { sharedOpenGraph, sharedTwitter } from '@/lib/seo'
 import Image from 'next/image'
 import Link from 'next/link'
 import SocialBar from '@/components/SocialBar'
@@ -12,8 +13,8 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: url },
-  openGraph: { title, description, url },
-  twitter: { title, description },
+  openGraph: { ...sharedOpenGraph, title, description, url },
+  twitter: { ...sharedTwitter, title, description },
 }
 
 const personJsonLd = {
@@ -85,7 +86,7 @@ export default function AboutPage() {
               <p className="m-0 text-sm">Transmettre cette passion, accompagner chaque voix dans sa singularité : c&apos;est ce qui me motive au quotidien.</p>
             </div>
             <div className="bento-f-1x1 glass-panel-rose rounded-2xl overflow-hidden p-0 h-full min-h-[160px] border border-white/20">
-              <Image src="/assets/jessalynn-1.jpg" alt="Jessalynn, professeure de chant et coach vocal" width={400} height={400} className="w-full h-full object-cover" />
+              <Image src="/assets/jessalynn-1.jpg" alt="Jessalynn, professeure de chant et coach vocal" width={400} height={400} priority className="w-full h-full object-cover" />
             </div>
             <div className="bento-f-1x1 glass-panel-rose bento-tint-teal p-6 rounded-2xl flex flex-col gap-2 relative overflow-hidden bento-content-glass items-center justify-center text-center">
               <div className="bento-icon-wrap"><Mic className="bento-icon" aria-hidden="true" /></div>
