@@ -231,7 +231,7 @@ export default function CoursChantPage() {
         <section className="formats-bentos-section mb-12 md:mb-16 scroll-mt-28" id="tarifs">
           <h2 className="section-title-bentos">Tarifs</h2>
           <div className="flex flex-col gap-4">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <div className="glass-panel-rose bento-tint-primary p-6 rounded-2xl flex flex-col gap-2 relative overflow-hidden bento-content-glass transition-transform duration-300 ease-out hover:-translate-y-1 hover:rotate-1">
                 <div className="bento-icon-wrap"><Clock className="bento-icon" /></div>
                 <h3>Cours d&apos;une heure</h3>
@@ -246,6 +246,11 @@ export default function CoursChantPage() {
                 <div className="bento-icon-wrap"><Package className="bento-icon" /></div>
                 <h3>Pack 4 cours</h3>
                 <p className="m-0 text-sm"><strong>200 €</strong> le pack de 4 cours d&apos;une heure – soit 50 € le cours, à utiliser sous 2 mois.</p>
+              </div>
+              <div className="glass-panel-rose bento-tint-teal p-6 rounded-2xl flex flex-col gap-2 relative overflow-hidden bento-content-glass transition-transform duration-300 ease-out hover:-translate-y-1 hover:rotate-1">
+                <div className="bento-icon-wrap"><Package className="bento-icon" /></div>
+                <h3>Pack 10 cours</h3>
+                <p className="m-0 text-sm"><strong>450 €</strong> le pack de 10 cours d&apos;une heure – soit 45 € le cours, à utiliser sous 3 mois.</p>
               </div>
             </div>
             <div className="glass-panel-rose bento-tint-mix p-6 rounded-2xl flex flex-col gap-2 relative overflow-hidden bento-content-glass transition-transform duration-300 ease-out hover:-translate-y-1 hover:rotate-1">

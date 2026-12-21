@@ -44,7 +44,7 @@ const localBusinessJsonLd = {
     addressCountry: 'FR',
   },
   areaServed: 'Toulouse',
-  priceRange: '50€–75€',
+  priceRange: '45€–75€',
   founder: {
     '@type': 'Person',
     name: 'Jessalynn Choby',
