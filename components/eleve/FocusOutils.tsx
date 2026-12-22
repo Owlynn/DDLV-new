@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { OUTILS_FOCUS, type OutilSlug } from '@/lib/outils-focus'
 import { card } from '@/components/eleve/ui'
 import CartesHarmonisation from '@/components/eleve/CartesHarmonisation'
+import GestesFocus from '@/components/eleve/GestesFocus'
 import IntervallesMorceaux from '@/components/eleve/IntervallesMorceaux'
 import RessourcesFocus from '@/components/eleve/RessourcesFocus'
 import ScriptsImpro from '@/components/eleve/ScriptsImpro'
@@ -15,6 +16,7 @@ import GammesPiano from '@/components/eleve/GammesPiano'
 const BASE = '/eleve/formation-focus/outils'
 const COMPOSANTS: Record<OutilSlug, React.ComponentType<{ admin?: boolean }>> = {
   scripts: ScriptsImpro,
+  gestes: GestesFocus,
   intervalles: IntervallesMorceaux,
   gammes: GammesPiano,
   ressources: RessourcesFocus,
@@ -31,11 +33,12 @@ export function OutilsListe({ onOpen }: { onOpen?: (slug: OutilSlug) => void }) 
         <p style={{ color: 'rgba(255,255,255,0.6)' }}>Des outils pour s'entraîner entre les séances.</p>
       </div>
       <ul style={{ listStyle: 'none', display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 280px), 1fr))', gap: '1rem' }}>
-        {OUTILS_FOCUS.map(o => {
+        {OUTILS_FOCUS.filter(o => onOpen || !o.adminSeulement).map(o => {
           const contenu = (
             <>
               <span className="material-symbols-outlined" aria-hidden="true" style={{ fontSize: 26, color: '#cf3594' }}>{o.icon}</span>
               <span style={{ fontSize: '1.05rem', fontWeight: 600 }}>{o.label}</span>
+              {o.adminSeulement && <span style={{ alignSelf: 'flex-start', padding: '0.15rem 0.6rem', borderRadius: 999, fontSize: '0.72rem', color: '#f0a830', border: '1px solid rgba(240,168,48,0.5)' }}>Visible seulement dans l’admin</span>}
               <span style={{ fontSize: '0.85rem', lineHeight: 1.5, color: 'rgba(255,255,255,0.6)' }}>{o.description}</span>
             </>
           )

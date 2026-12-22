@@ -2,7 +2,7 @@
 // Ajouter un outil : une ligne ici, son composant dans components/eleve/FocusOutils.tsx,
 // et sa page dans app/eleve/formation-focus/outils/<slug>/page.tsx.
 
-export type OutilSlug = 'scripts' | 'intervalles' | 'gammes' | 'ressources' | 'cartes-harmonisation'
+export type OutilSlug = 'scripts' | 'gestes' | 'intervalles' | 'gammes' | 'ressources' | 'cartes-harmonisation'
 
 export interface OutilFocus {
   slug: OutilSlug
@@ -10,6 +10,7 @@ export interface OutilFocus {
   description: string // sur la liste des outils
   intro: string // en haut de l'outil
   icon: string // nom d'icône Material Symbols
+  adminSeulement?: boolean // visible dans /admin, pas dans l'espace élève (et sans page dans app/eleve)
 }
 
 export const OUTILS_FOCUS: OutilFocus[] = [
@@ -19,6 +20,14 @@ export const OUTILS_FOCUS: OutilFocus[] = [
     description: 'Écoute une impro et note ce qui entre, à quel moment, pour voir sa structure et pouvoir la rejouer en groupe.',
     intro: 'Écoute une impro et note ce qui s’y passe : un solo au début, une boucle rythmique à 2 min, puis une harmonie… Les timings peuvent être approximatifs. Tout le groupe peut voir ta frise.',
     icon: 'view_timeline',
+  },
+  {
+    slug: 'gestes',
+    label: 'Bibliothèque de gestes',
+    description: 'Les gestes pour diriger et communiquer en impro, avec leurs variantes en Vocal Painting, Rythme Signé et autres langages.',
+    intro: 'Pour chaque action, le geste selon le langage. Il n’y a pas de bonne version : l’important est que tout le groupe utilise la même.',
+    icon: 'waving_hand',
+    adminSeulement: true,
   },
   {
     slug: 'intervalles',
