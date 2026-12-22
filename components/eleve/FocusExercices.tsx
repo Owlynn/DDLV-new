@@ -27,6 +27,7 @@ export default function FocusExercices({ admin = false }: { admin?: boolean }) {
   const [recherche, setRecherche] = useState('')
   const [seance, setSeance] = useState('')
   const [notion, setNotion] = useState('')
+  const [looper, setLooper] = useState<boolean | null>(null) // null : tous
   const [ouvert, setOuvert] = useState<Fiche | null>(null)
   const [edition, setEdition] = useState<Partial<Exercice> | null>(null)
 
@@ -57,6 +58,7 @@ export default function FocusExercices({ admin = false }: { admin?: boolean }) {
   const etiquettes = useMemo(() => [...new Set(fiches.flatMap(f => notionLabels(f.exo, parId)))].sort((a, b) => a.localeCompare(b, 'fr')), [fiches, parId])
   const q = normaliser(recherche)
   const visibles = fiches.filter(f => (!seance || f.seances.some(s => s.id === seance))
+    && (looper === null || f.exo.looper === looper)
     && (!notion || notionLabels(f.exo, parId).includes(notion))
     && (!q || normaliser(`${f.exo.titre} ${f.exo.description ?? ''} ${notionLabels(f.exo, parId).join(' ')}`).includes(q)))
   const select: React.CSSProperties = { ...input, flex: '1 1 180px', maxWidth: 300, minWidth: 0, fontSize: '1rem' }
@@ -82,6 +84,12 @@ export default function FocusExercices({ admin = false }: { admin?: boolean }) {
 
       {chargement ? <div style={{ color: doux }}>Chargement…</div> : (
         <>
+          <div role="group" aria-label="Filtrer selon le looper" style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '0.8rem' }}>
+            {([[null, 'Tous'], [true, 'Faisable au looper'], [false, 'Pas faisable au looper']] as [boolean | null, string][]).map(([v, l]) => (
+              <button key={l} type="button" aria-pressed={looper === v} onClick={() => setLooper(v)}
+                style={{ ...btnGhost, minHeight: 42, padding: '0.45rem 1rem', color: '#fff', background: looper === v ? 'rgba(207,53,148,0.2)' : 'rgba(255,255,255,0.04)', borderColor: looper === v ? 'rgba(207,53,148,0.65)' : 'rgba(255,255,255,0.15)' }}>{l}</button>
+            ))}
+          </div>
           <div role="search" style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem', alignItems: 'center', marginBottom: '1.5rem' }}>
             <input type="search" value={recherche} onChange={e => setRecherche(e.target.value)} placeholder="Rechercher un exercice…" aria-label="Rechercher un exercice" style={select} />
             <select value={seance} onChange={e => setSeance(e.target.value)} aria-label="Filtrer par séance" style={select}>
@@ -110,6 +118,7 @@ export default function FocusExercices({ admin = false }: { admin?: boolean }) {
                     <div style={{ fontSize: '0.9rem', lineHeight: 1.5, color: f.exo.description?.trim() ? 'rgba(255,255,255,0.82)' : doux, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
                       {f.exo.description?.trim() || 'Explication à venir.'}
                     </div>
+                    <Looper exo={f.exo} admin={admin} />
                     {labels.length > 0 && <div style={{ fontSize: '0.8rem', color: '#e79bd0' }}>{labels.join(' · ')}</div>}
                     <Origine fiche={f} admin={admin} style={{ marginTop: 'auto', paddingTop: '0.2rem' }} />
                   </li>
@@ -125,6 +134,7 @@ export default function FocusExercices({ admin = false }: { admin?: boolean }) {
           {ouvert.exo.description?.trim()
             ? <ExerciceDetail exercice={ouvert.exo} notions={notionLabels(ouvert.exo, parId)} />
             : <div style={{ color: doux, fontSize: '0.95rem' }}>Explication à venir.</div>}
+          <div style={{ marginTop: '1.1rem' }}><Looper exo={ouvert.exo} admin={admin} /></div>
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', marginTop: '1.4rem' }}>
             <Origine fiche={ouvert} admin={admin} />
             {admin && <button type="button" style={btnGhost} onClick={() => { setEdition(ouvert.exo); setOuvert(null) }}>Modifier</button>}
@@ -135,7 +145,7 @@ export default function FocusExercices({ admin = false }: { admin?: boolean }) {
       {edition && (
         <Modal title={edition.id ? "Modifier l'exercice" : 'Nouvel exercice'} onClose={() => setEdition(null)}>
           <ExerciceForm
-            draft={{ id: edition.id, titre: edition.titre ?? '', description: edition.description ?? '', notions_objectifs: edition.notions_objectifs ?? [], visible_focus: edition.visible_focus ?? false }}
+            draft={{ id: edition.id, titre: edition.titre ?? '', description: edition.description ?? '', notions_objectifs: edition.notions_objectifs ?? [], visible_focus: edition.visible_focus ?? false, looper: edition.looper ?? null }}
             usedIn={0} notions={notions}
             onNotionCreated={n => setNotions(l => [...l, n].sort((a, b) => a.libelle.localeCompare(b.libelle)))}
             onCancel={() => setEdition(null)}
@@ -143,6 +153,17 @@ export default function FocusExercices({ admin = false }: { admin?: boolean }) {
           />
         </Modal>
       )}
+    </div>
+  )
+}
+
+/** Repère « faisable au looper » ; ce qui reste à préciser n'est signalé qu'à l'admin. */
+function Looper({ exo, admin }: { exo: Exercice; admin: boolean }) {
+  if (exo.looper == null) return admin ? <div style={{ fontSize: '0.8rem', color: '#f0a830' }}>Looper : à préciser</div> : null
+  return (
+    <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.8rem', color: exo.looper ? '#6fd3e2' : doux }}>
+      <span className="material-symbols-outlined" aria-hidden="true" style={{ fontSize: 16 }}>{exo.looper ? 'repeat' : 'groups'}</span>
+      {exo.looper ? 'Faisable au looper' : 'Pas faisable au looper'}
     </div>
   )
 }

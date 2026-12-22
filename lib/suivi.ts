@@ -22,9 +22,10 @@ export interface Exercice {
   description: string | null // description de l'exercice
   notions_objectifs: string[] // ids de public.notions_objectifs
   visible_focus?: boolean // montré dans la page Exercices de Formation Focus, même sans séance ni devoir
+  looper?: boolean | null // faisable seul·e au looper ; null : à préciser
 }
 
-export const EXERCICE_COLUMNS = 'id, titre, description, notions_objectifs, visible_focus'
+export const EXERCICE_COLUMNS = 'id, titre, description, notions_objectifs, visible_focus, looper'
 
 // Table public.notions_objectifs : liste réutilisable, choisie par recherche dans le formulaire d'exercice.
 export interface Notion {

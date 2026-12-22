@@ -185,6 +185,7 @@ export function ExerciceForm({ draft: initial, usedIn, notions, onNotionCreated,
       description: draft.description?.trim() || null,
       notions_objectifs: draft.notions_objectifs,
       visible_focus: !!draft.visible_focus,
+      looper: draft.looper ?? null,
       updated_at: new Date().toISOString(),
     }
     const { error } = draft.id
@@ -217,6 +218,14 @@ export function ExerciceForm({ draft: initial, usedIn, notions, onNotionCreated,
 
       <Field label="Description de l'exercice">
         <textarea value={draft.description ?? ''} onChange={e => update({ description: e.target.value })} rows={6} placeholder="Déroulé, consignes, variantes…" style={{ ...input, resize: 'vertical', lineHeight: 1.5 }} />
+      </Field>
+
+      <Field label="Faisable au looper">
+        <select aria-label="Faisable au looper" value={draft.looper == null ? '' : draft.looper ? 'oui' : 'non'} onChange={e => update({ looper: e.target.value ? e.target.value === 'oui' : null })} style={input}>
+          <option value="" style={{ background: '#1a0b2e' }}>À préciser</option>
+          <option value="oui" style={{ background: '#1a0b2e' }}>Oui</option>
+          <option value="non" style={{ background: '#1a0b2e' }}>Non</option>
+        </select>
       </Field>
 
       <label style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', fontSize: '0.88rem', cursor: 'pointer' }}>
