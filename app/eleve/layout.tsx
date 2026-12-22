@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase-client'
 import { getMyTags } from '@/lib/student-access'
-import { STUDENT_PAGES, canAccess, findStudentPage } from '@/lib/student-pages'
+import { STUDENT_PAGES, canAccess, findStudentPage, isInPage } from '@/lib/student-pages'
 import { StudentContext, type StudentSession } from '@/components/eleve/StudentContext'
 import { useSidebar } from '@/lib/use-sidebar'
 
@@ -70,7 +70,7 @@ export default function EleveLayout({ children }: { children: React.ReactNode })
           <nav className="sidebar-scroll" style={{ display: 'flex', flexDirection: 'column', gap: '0.2rem', flex: 1, minHeight: 0, overflowY: 'auto', margin: '0 -0.25rem', padding: '0 0.25rem' }}>
             {pages.map(p => {
               const active = pathname === p.href
-              const inSection = active || !!p.children?.some(c => c.href === pathname)
+              const inSection = active || !!p.children?.some(c => isInPage(pathname, c.href))
               const headStyle: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: '0.75rem', width: '100%', padding: '0.75rem 1rem', borderRadius: '0.75rem', background: active ? 'rgba(207,53,148,0.12)' : 'transparent', boxShadow: active ? 'inset 0 0 0 1px rgba(207,53,148,0.25)' : 'none', color: inSection ? '#cf3594' : 'rgba(255,255,255,0.6)', fontSize: '0.875rem', fontWeight: 500, letterSpacing: '0.02em', textDecoration: 'none', transition: 'all 0.15s' }
               const head = (
                 <>
@@ -84,7 +84,7 @@ export default function EleveLayout({ children }: { children: React.ReactNode })
                   {p.children && (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '0.15rem', marginLeft: '1.6rem', paddingLeft: '0.6rem', borderLeft: '1px solid rgba(255,255,255,0.1)' }}>
                       {p.children.map(c => {
-                        const childActive = pathname === c.href
+                        const childActive = isInPage(pathname, c.href)
                         return (
                           <Link key={c.href} href={c.href} style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', padding: '0.5rem 0.75rem', borderRadius: '0.6rem', background: childActive ? 'rgba(207,53,148,0.12)' : 'transparent', boxShadow: childActive ? 'inset 0 0 0 1px rgba(207,53,148,0.25)' : 'none', color: childActive ? '#cf3594' : 'rgba(255,255,255,0.5)', fontSize: '0.8rem', fontWeight: 500, textDecoration: 'none', transition: 'all 0.15s' }}>
                             <span className="material-symbols-outlined" style={{ fontSize: 16, flexShrink: 0 }}>{c.icon}</span>

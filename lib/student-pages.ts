@@ -25,6 +25,7 @@ export const STUDENT_PAGES: StudentPage[] = [
       { href: '/eleve/formation-focus/devoirs', label: 'Devoirs à rendre', icon: 'assignment' },
       { href: '/eleve/formation-focus/videos', label: 'Vidéos', icon: 'smart_display' },
       { href: '/eleve/formation-focus/co-suivi', label: 'Co-suivi', icon: 'forum' },
+      { href: '/eleve/formation-focus/outils', label: 'Outils', icon: 'construction' },
     ],
   },
   {
@@ -45,11 +46,19 @@ export function canAccess(page: StudentPage, tags: StudentTagKey[]) {
   return !page.tag || tags.includes(page.tag) || tags.includes('admin')
 }
 
-/** Retrouve la page (et son parent éventuel) correspondant à une URL. Un sous-menu hérite du tag du parent. */
+/** Vrai pour la page d'un sous-menu et pour ses sous-pages (ex. …/outils et …/outils/cartes-harmonisation). */
+export function isInPage(pathname: string, href: string) {
+  return pathname === href || pathname.startsWith(`${href}/`)
+}
+
+/**
+ * Retrouve la page (et son parent éventuel) correspondant à une URL. Un sous-menu hérite du tag du parent,
+ * et ses sous-pages suivent la même règle d'accès que lui.
+ */
 export function findStudentPage(pathname: string): { page: StudentPage; parent?: StudentPage } | undefined {
   for (const page of STUDENT_PAGES) {
     if (page.href === pathname) return { page }
-    const child = page.children?.find(c => c.href === pathname)
+    const child = page.children?.find(c => isInPage(pathname, c.href))
     if (child) return { page: { ...child, tag: child.tag ?? page.tag }, parent: page }
   }
 }

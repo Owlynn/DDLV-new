@@ -1,0 +1,125 @@
+/* Cartes d'harmonisation dans la charte de l'espace élève (fond sombre, verre, violet et rose).
+   Tout est limité à .cartes-harmo. Le `!important` sur les <p> répond à celui de app/globals.css. */
+.cartes-harmo{
+  --vp:#f6cdcd;--vg:#d5ebcb;--vb:#c9dff5;--kR:#14101f;--kT:#c0182b;--kQ:#1f3fd0;
+  --rose:#cf3594;--rose-clair:#f07cc0;--verre:rgba(255,255,255,.06);--verre-2:rgba(255,255,255,.1);--bord:rgba(255,255,255,.14);--doux:rgba(255,255,255,.66);
+  container-type:inline-size;color:#fff;font-size:.95rem;line-height:1.5}
+.cartes-harmo [hidden]{display:none!important}
+.cartes-harmo button,.cartes-harmo select,.cartes-harmo input{font:inherit;color:inherit}
+.cartes-harmo :focus-visible{outline:2px solid #fff!important;outline-offset:2px}
+.cartes-harmo #player:focus-visible{outline:none!important}
+.cartes-harmo .panel{display:flex;flex-direction:column;gap:18px;min-width:0;padding:1.25rem;border-radius:1rem;background:var(--verre);border:1px solid rgba(255,255,255,.12);touch-action:pan-y;scroll-margin-top:1rem}
+
+/* Icônes et boutons */
+.cartes-harmo .ic{display:inline-flex;width:22px;height:22px;flex:none}
+.cartes-harmo .ic svg{width:100%;height:100%;display:block}
+.cartes-harmo .ib,.cartes-harmo .pill,.cartes-harmo .chip,.cartes-harmo .btn{border:1px solid var(--bord);background:var(--verre);color:rgba(255,255,255,.8);cursor:pointer;font-weight:600;transition:background .15s,border-color .15s,color .15s}
+@media (hover:hover){.cartes-harmo .ib:hover,.cartes-harmo .pill:hover,.cartes-harmo .chip:hover,.cartes-harmo .btn:hover,.cartes-harmo .card:hover{background:var(--verre-2)}}
+.cartes-harmo .ib{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:58px;min-height:54px;padding:6px 8px;border-radius:.75rem;font-size:.7rem;line-height:1.1}
+.cartes-harmo .ib.round,.cartes-harmo .ib.xs{border-radius:50%;padding:0;flex:none}
+.cartes-harmo .ib.round{min-width:46px;min-height:46px}
+.cartes-harmo .ib.xs{min-width:42px;min-height:42px}
+.cartes-harmo .ib[aria-pressed=true],.cartes-harmo .pill[aria-pressed=true],.cartes-harmo .pill[aria-expanded=true],.cartes-harmo .chip[aria-pressed=true]{background:rgba(207,53,148,.2);border-color:rgba(207,53,148,.65);color:#fff}
+.cartes-harmo .ib[aria-pressed=true] .ic,.cartes-harmo .pill[aria-pressed=true] .ic{color:var(--rose-clair)}
+.cartes-harmo .ib.play{width:58px;height:58px;border:0;border-radius:50%;padding:0;background:linear-gradient(135deg,#5b2ab5,#cf3594);color:#fff}
+.cartes-harmo .ib.play:hover{filter:brightness(1.12)}
+.cartes-harmo .ib.play .ic{width:26px;height:26px}
+.cartes-harmo .pill{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;min-height:44px;border-radius:999px;font-size:.85rem}
+.cartes-harmo .pill .ic{width:18px;height:18px}
+.cartes-harmo .pill b{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:var(--rose);color:#fff;font-size:.75rem}
+.cartes-harmo .chip{padding:8px 14px;min-height:40px;border-radius:999px;font-size:.85rem}
+.cartes-harmo .btn{padding:8px 14px;min-width:44px;min-height:44px;border-radius:999px;font-size:.85rem}
+
+/* En-tête de la carte */
+.cartes-harmo .head{display:flex;align-items:center;gap:12px}
+.cartes-harmo .ht{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center}
+.cartes-harmo .ht h2{margin:0;font-size:1.5rem;font-weight:700;line-height:1.2}
+.cartes-harmo .meta{color:var(--doux);font-size:.85rem}
+.cartes-harmo .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.cartes-harmo .pos{margin-right:auto;color:var(--doux);font-weight:600;font-size:.85rem}
+
+/* Filtres */
+.cartes-harmo .filters{display:flex;flex-direction:column;gap:14px;padding:1rem;border-radius:.75rem;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.08)}
+.cartes-harmo .grp-t,.cartes-harmo .field>label{font-size:.78rem;font-weight:600;color:var(--doux)}
+.cartes-harmo .grp-t{margin-bottom:8px}
+.cartes-harmo .chips{display:flex;flex-wrap:wrap;gap:8px}
+.cartes-harmo .frow{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.cartes-harmo .count{margin:0;color:var(--doux);font-weight:600;font-size:.85rem!important}
+
+.cartes-harmo .stage{display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
+.cartes-harmo .figwrap{display:flex;flex-direction:column;gap:12px;min-width:0;max-width:420px;width:100%;margin-inline:auto}
+.cartes-harmo .side{display:flex;flex-direction:column;gap:14px;min-width:0}
+
+/* La carte : fond blanc et couleurs des cartes imprimées, pour garder les mêmes repères */
+.cartes-harmo .fig{display:grid;grid-template-columns:34px repeat(var(--nc,4),minmax(0,1fr));background:#fff;border:6px solid var(--mc,var(--rose));border-radius:1rem;box-shadow:0 12px 34px rgba(0,0,0,.38);overflow:hidden;color:var(--kR);user-select:none;-webkit-user-select:none}
+.cartes-harmo .fig>div{display:flex;align-items:center;justify-content:center;height:30px;min-width:0;padding-top:.16em;border-bottom:1px solid #e4e2ea;border-right:1px solid #e4e2ea;font-weight:700;font-size:17px;line-height:1}
+.cartes-harmo .fig>.rl{font-size:13px;color:#6f6884;border-right:2px solid #1b1630}
+.cartes-harmo .fig>.rl.hi{color:#1b1630}
+.cartes-harmo .fig>.sep{border-top:2px solid #1b1630}
+.cartes-harmo .fig>.last{border-right:0}
+.cartes-harmo .fig>.f.b0{background:var(--vp)}.cartes-harmo .fig>.f.b1{background:var(--vg)}.cartes-harmo .fig>.f.b2{background:var(--vb)}
+.cartes-harmo .fig>.f.rR{color:var(--kR)}.cartes-harmo .fig>.f.rT{color:var(--kT)}.cartes-harmo .fig>.f.rQ{color:var(--kQ)}
+.cartes-harmo .fig>.f.mt{outline:3px dashed #5b2ab5;outline-offset:-4px}
+.cartes-harmo .fig>.cn,.cartes-harmo .fig>.rl.corner{height:38px;border-top:2px solid #1b1630;border-bottom:0}
+.cartes-harmo .fig>.cn{font-size:16px}
+.cartes-harmo .fig>div:not(.f):not(.rl):not(.cn).now{background:#fbe6f3}
+.cartes-harmo .fig>.f.now{box-shadow:inset 0 0 0 3px var(--rose)}
+.cartes-harmo .fig>.cn.now,.cartes-harmo .fig>.rl.now{background:var(--rose);color:#fff}
+@keyframes ch-inl{from{transform:translateX(34px);opacity:0}to{transform:none;opacity:1}}
+@keyframes ch-inr{from{transform:translateX(-34px);opacity:0}to{transform:none;opacity:1}}
+.cartes-harmo .fig.in-l{animation:ch-inl .22s ease-out}
+.cartes-harmo .fig.in-r{animation:ch-inr .22s ease-out}
+@media (prefers-reduced-motion:reduce){.cartes-harmo .fig.in-l,.cartes-harmo .fig.in-r{animation:none}}
+.cartes-harmo .legend{margin:0;font-size:.8rem!important;color:var(--doux)}
+.cartes-harmo .legend b{padding:1px 6px 0;border-radius:4px;background:#fff;font-weight:700}
+.cartes-harmo .kR{color:var(--kR)}.cartes-harmo .kT{color:var(--kT)}.cartes-harmo .kQ{color:var(--kQ)}
+.cartes-harmo .status{min-height:22px;margin:0;font-weight:600;font-size:.9rem!important;color:var(--rose-clair)}
+.cartes-harmo .msg,.cartes-harmo .scaletxt{margin:0;font-size:.82rem!important;color:var(--doux)}
+
+/* Les trois voix */
+.cartes-harmo .voices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cartes-harmo .vbox{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:10px 6px 12px;border-radius:.75rem;background:var(--verre);border:1px solid var(--bord);text-align:center}
+.cartes-harmo .vbox.off{background:rgba(207,53,148,.1);border:1px dashed rgba(207,53,148,.7)}
+.cartes-harmo .band{width:70%;height:8px;border-radius:6px}
+.cartes-harmo .band.b0{background:var(--vp)}.cartes-harmo .band.b1{background:var(--vg)}.cartes-harmo .band.b2{background:var(--vb)}
+.cartes-harmo .vname{font-weight:700}
+.cartes-harmo .vnotes{min-height:36px;font-size:.8rem;line-height:1.4;color:var(--doux);overflow-wrap:anywhere}
+.cartes-harmo .vstate{font-size:.72rem;font-weight:600;color:#fff;padding:2px 9px 0;border-radius:999px;background:rgba(207,53,148,.45)}
+.cartes-harmo .vbtns{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:auto}
+
+/* Lecture et réglages */
+.cartes-harmo .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cartes-harmo .sepv{width:1px;align-self:stretch;min-height:40px;background:var(--bord)}
+.cartes-harmo .ctrls{display:flex;flex-wrap:wrap;gap:12px 14px;align-items:flex-end}
+.cartes-harmo .field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.cartes-harmo .stepper{display:flex;gap:6px;align-items:center}
+.cartes-harmo select,.cartes-harmo input[type=number]{min-width:0;min-height:44px;padding:8px 12px;border-radius:.6rem;border:1px solid var(--bord);background-color:rgba(255,255,255,.07);font-size:1rem;color-scheme:dark}
+.cartes-harmo option{background:#1d0d33;color:#fff}
+.cartes-harmo input[type=number]{width:76px;text-align:center}
+
+/* Liste des cartes */
+.cartes-harmo .cartes{margin-top:1.5rem;min-width:0}
+.cartes-harmo .cartes>.count{margin-bottom:.75rem}
+.cartes-harmo .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;padding:3px}
+.cartes-harmo .card{display:flex;gap:14px;align-items:center;min-width:0;padding:12px;border-radius:.75rem;background:var(--verre);border:1px solid rgba(255,255,255,.12);text-align:left;cursor:pointer}
+.cartes-harmo .card[aria-current=true]{background:rgba(207,53,148,.16);border-color:rgba(207,53,148,.65)}
+.cartes-harmo .ct{display:flex;flex-direction:column;gap:4px;min-width:0}
+.cartes-harmo .card h3{margin:0;font-size:1rem;font-weight:600;line-height:1.2}
+.cartes-harmo .sub{font-size:.8rem;color:var(--doux);overflow-wrap:anywhere}
+.cartes-harmo .tag{font-size:.7rem;font-weight:600;padding:3px 9px 1px;border-radius:999px;color:#fff;background:rgba(207,53,148,.35)}
+.cartes-harmo .th{flex:none;height:auto;background:#fff;border-radius:6px;border:3px solid var(--mc,var(--rose))}
+.cartes-harmo .th .t0{fill:#eba3a3}.cartes-harmo .th .t1{fill:#a9d49a}.cartes-harmo .th .t2{fill:#8fbbea}
+.cartes-harmo .th line{stroke:#1b1630;stroke-width:.8}
+.cartes-harmo .empty{grid-column:1/-1;padding:28px;border-radius:.75rem;text-align:center;color:var(--doux);background:var(--verre)}
+
+/* Selon la largeur disponible (le menu de gauche peut être ouvert ou masqué) */
+@container (max-width:420px){.cartes-harmo .panel{padding:1rem .8rem}.cartes-harmo .bar .ib:not(.play){min-width:54px;padding:6px 5px}.cartes-harmo .sepv{display:none}}
+@container (min-width:680px){
+  .cartes-harmo .stage{grid-template-columns:minmax(0,340px) minmax(0,1fr);align-items:start}
+}
+/* Grand écran : la liste passe à droite et défile seule, la carte reste en vue */
+@container (min-width:1060px){
+  .cartes-harmo .disposition{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:1.25rem;align-items:start}
+  .cartes-harmo .cartes{margin-top:0;position:sticky;top:0;max-height:calc(100dvh - 130px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent}
+  .cartes-harmo .list{grid-template-columns:minmax(0,1fr)}
+}
