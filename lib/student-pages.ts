@@ -22,6 +22,7 @@ export const STUDENT_PAGES: StudentPage[] = [
     children: [
       { href: '/eleve/formation-focus/calendrier', label: 'Calendrier', icon: 'calendar_month' },
       { href: '/eleve/formation-focus/seances', label: 'Séances', icon: 'event_note' },
+      { href: '/eleve/formation-focus/notions', label: 'Notions', icon: 'lightbulb' },
       { href: '/eleve/formation-focus/devoirs', label: 'Devoirs à rendre', icon: 'assignment' },
       { href: '/eleve/formation-focus/videos', label: 'Vidéos', icon: 'smart_display' },
       { href: '/eleve/formation-focus/co-suivi', label: 'Co-suivi', icon: 'forum' },

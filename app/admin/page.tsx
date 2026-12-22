@@ -14,6 +14,7 @@ import PaiementsManager from '@/components/PaiementsManager'
 import FocusSeancesManager from '@/components/FocusSeancesManager'
 import FocusCalendrier from '@/components/eleve/FocusCalendrier'
 import FocusVideos from '@/components/eleve/FocusVideos'
+import FocusNotions from '@/components/eleve/FocusNotions'
 import FocusOutils from '@/components/eleve/FocusOutils'
 import NotionsManager from '@/components/NotionsManager'
 import CoSuivi from '@/components/eleve/CoSuivi'
@@ -21,7 +22,7 @@ import DriveAttribution from '@/components/DriveAttribution'
 import { FOCUS_TAG } from '@/lib/formation-focus'
 import { useSidebar } from '@/lib/use-sidebar'
 
-type View = 'dashboard' | 'blog' | 'editor' | 'students' | 'suivi' | 'devoirs' | 'exercices' | 'paiements' | 'focus-calendrier' | 'focus-prep' | 'focus-videos' | 'focus-cosuivi' | 'focus-drive' | 'focus-outils' | 'formation-focus' | 'reglages-etiquettes'
+type View = 'dashboard' | 'blog' | 'editor' | 'students' | 'suivi' | 'devoirs' | 'exercices' | 'paiements' | 'focus-calendrier' | 'focus-prep' | 'focus-videos' | 'focus-cosuivi' | 'focus-drive' | 'focus-outils' | 'focus-notions' | 'formation-focus' | 'reglages-etiquettes'
 type NavTarget = Exclude<View, 'editor'>
 
 // Menu de la sidebar ; un bloc avec `children` est un titre de section suivi de son sous-menu (comme dans /eleve)
@@ -38,6 +39,7 @@ const NAV: (NavItem | { label: string; icon: string; children: NavItem[] })[] = 
     children: [
       { view: 'focus-calendrier', label: 'Calendrier', icon: 'calendar_month' },
       { view: 'focus-prep', label: 'Préparation des séances', icon: 'edit_note' },
+      { view: 'focus-notions', label: 'Notions', icon: 'lightbulb' },
       { view: 'devoirs', label: 'Devoirs à rendre', icon: 'assignment' },
       { view: 'focus-videos', label: 'Vidéos', icon: 'smart_display' },
       { view: 'focus-cosuivi', label: 'Co-suivi', icon: 'forum' },
@@ -200,6 +202,7 @@ export default function AdminPage() {
     : view === 'focus-videos' ? 'Vidéos Formation Focus'
     : view === 'focus-cosuivi' ? 'Co-suivi Formation Focus'
     : view === 'focus-drive' ? 'Fichiers du Drive Focus'
+    : view === 'focus-notions' ? 'Notions Formation Focus'
     : view === 'focus-outils' ? 'Outils Formation Focus'
     : view === 'formation-focus' ? 'Candidatures Formation Focus'
     : view === 'reglages-etiquettes' ? 'Étiquettes des exercices'
@@ -345,6 +348,9 @@ export default function AdminPage() {
           )}
           {view === 'focus-cosuivi' && (
             <CoSuivi admin />
+          )}
+          {view === 'focus-notions' && (
+            <FocusNotions admin />
           )}
           {view === 'focus-outils' && (
             <FocusOutils />
