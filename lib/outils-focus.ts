@@ -2,7 +2,7 @@
 // Ajouter un outil : une ligne ici, son composant dans components/eleve/FocusOutils.tsx,
 // et sa page dans app/eleve/formation-focus/outils/<slug>/page.tsx.
 
-export type OutilSlug = 'gammes' | 'cartes-harmonisation'
+export type OutilSlug = 'scripts' | 'gammes' | 'cartes-harmonisation'
 
 export interface OutilFocus {
   slug: OutilSlug
@@ -13,6 +13,13 @@ export interface OutilFocus {
 }
 
 export const OUTILS_FOCUS: OutilFocus[] = [
+  {
+    slug: 'scripts',
+    label: 'Scripter une impro',
+    description: 'Écoute une impro et note ce qui entre, à quel moment, pour voir sa structure et pouvoir la rejouer en groupe.',
+    intro: 'Écoute une impro et note ce qui s’y passe : un solo au début, une beatbox à 2 min, puis un tapis… Les timings peuvent être approximatifs. Tout le groupe voit les scripts.',
+    icon: 'view_timeline',
+  },
   {
     slug: 'gammes',
     label: 'Gammes majeure et mineure',

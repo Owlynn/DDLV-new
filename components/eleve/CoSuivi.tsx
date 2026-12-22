@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
+import Link from 'next/link'
 import { supabase } from '@/lib/supabase-client'
 import { card } from '@/components/eleve/ui'
 import { Modal, btnAccent, btnGhost, input } from '@/components/ManagerUI'
@@ -256,6 +257,14 @@ function CarteEnregistrement({ enregistrement: e, devoir, donnees, moi, onOuvrir
         {commentaires.length ? `${commentaires.length} commentaire${commentaires.length > 1 ? 's' : ''}` : 'Commenter'}
         {prives > 0 && <span title="Dont des commentaires privés" className="material-symbols-outlined" aria-hidden="true" style={{ fontSize: 15, color: '#f0a830' }}>lock</span>}
       </button>
+
+      <Link
+        href={`/eleve/formation-focus/outils/scripts?enregistrement=${e.id}`}
+        style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '0.4rem', width: '100%', padding: '0.5rem 0.8rem', borderRadius: 999, fontSize: '0.8rem', color: 'rgba(255,255,255,0.8)', textDecoration: 'none', border: '1px solid rgba(255,255,255,0.18)' }}
+      >
+        <span className="material-symbols-outlined" aria-hidden="true" style={{ fontSize: 17 }}>view_timeline</span>
+        Scripter cette impro
+      </Link>
     </article>
   )
 }

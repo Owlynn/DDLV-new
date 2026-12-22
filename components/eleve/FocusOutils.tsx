@@ -5,12 +5,14 @@ import Link from 'next/link'
 import { OUTILS_FOCUS, type OutilSlug } from '@/lib/outils-focus'
 import { card } from '@/components/eleve/ui'
 import CartesHarmonisation from '@/components/eleve/CartesHarmonisation'
+import ScriptsImpro from '@/components/eleve/ScriptsImpro'
 import GammesPiano from '@/components/eleve/GammesPiano'
 
 // Section « Outils », partagée : pages séparées dans l'espace élève, tout dans le même onglet dans /admin.
 
 const BASE = '/eleve/formation-focus/outils'
 const COMPOSANTS: Record<OutilSlug, React.ComponentType> = {
+  scripts: ScriptsImpro,
   gammes: GammesPiano,
   'cartes-harmonisation': CartesHarmonisation,
 }
