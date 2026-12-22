@@ -6,7 +6,7 @@ import { supabase } from '@/lib/supabase-client'
 import { ConfirmDialog } from '@/components/ManagerUI'
 import { chargerCoSuivi, dateCourte, lienLecture, titreDevoir, type DonneesCoSuivi } from '@/lib/co-suivi'
 import {
-  SCRIPT_COLUMNS, TYPES_BLOC, dureeScript, formatTemps, lignesFrise, lireTemps, trierBlocs, typeBloc,
+  DUREE_BREAK, SCRIPT_COLUMNS, TYPES_BLOC, blocsEnCours, dureeScript, formatTemps, lignesFrise, lireTemps, trierBlocs, typeBloc,
   type Bloc, type ScriptImpro, type TypeBloc,
 } from '@/lib/scripts-impro'
 import './ScriptsImpro.css'
@@ -193,6 +193,7 @@ function FicheScript({ initial, auteur, modifiable, impro, onRetour, onChange, o
   const [url, setUrl] = useState('')
   const [erreurAudio, setErreurAudio] = useState('')
   const [nouveau, setNouveau] = useState<string | null>(null) // bloc qu'on vient d'ajouter
+  const [arret, setArret] = useState<number | null>(null) // moment de l'arrêt, pendant qu'on choisit ce qui s'arrête
   const [aSupprimer, setASupprimer] = useState(false)
   const lecteur = useRef<HTMLAudioElement>(null)
   const aEcrire = useRef<ScriptImpro | null>(null) // dernière version pas encore enregistrée
@@ -206,7 +207,7 @@ function FicheScript({ initial, auteur, modifiable, impro, onRetour, onChange, o
       if (!v) return
       aEcrire.current = null
       const { data, error } = await supabase.from('impro_scripts')
-        .update({ titre: v.titre, duree: v.duree, blocs: v.blocs, remarques: v.remarques }).eq('id', v.id).select('id')
+        .update({ titre: v.titre, duree: v.duree, blocs: v.blocs }).eq('id', v.id).select('id')
       if (error || !data?.length) { aEcrire.current ??= v; setEtat('erreur'); return }
       if (!aEcrire.current) setEtat('ok')
     })
@@ -255,11 +256,18 @@ function FicheScript({ initial, auteur, modifiable, impro, onRetour, onChange, o
 
   function ajouter(type: TypeBloc) {
     const debut = avecAudio ? maintenant() : Math.max(0, ...s.blocs.map(b => b.fin ?? b.debut))
-    const b: Bloc = { id: crypto.randomUUID(), type, debut, fin: null, details: '' }
+    const b: Bloc = { id: crypto.randomUUID(), type, debut, fin: type === 'break' ? debut + DUREE_BREAK : null, details: '' }
+    setArret(null)
     modifier({ blocs: [...s.blocs, b] })
     setNouveau(b.id)
   }
   const changerBloc = (id: string, m: Partial<Bloc>) => modifier({ blocs: s.blocs.map(b => (b.id === id ? { ...b, ...m } : b)) })
+
+  function arreter(id: string) {
+    if (arret === null) return
+    changerBloc(id, { fin: arret })
+    setArret(null)
+  }
 
   async function supprimer() {
     clearTimeout(minuterie.current)
@@ -270,6 +278,7 @@ function FicheScript({ initial, auteur, modifiable, impro, onRetour, onChange, o
   }
 
   const blocs = trierBlocs(s.blocs)
+  const enCours = arret === null ? [] : blocsEnCours(s.blocs, arret)
 
   return (
     <>
@@ -302,15 +311,36 @@ function FicheScript({ initial, auteur, modifiable, impro, onRetour, onChange, o
         )}
         {modifiable && (
           <div role="group" aria-label="Ajouter un élément">
-            <p className="sc-consigne">{avecAudio ? <>Ce qui entre à <b>{formatTemps(temps)}</b> :</> : 'Ajouter un élément :'}</p>
+            {arret === null && <><p className="sc-consigne">{avecAudio ? <>Ce qui se passe à <b>{formatTemps(temps)}</b> :</> : 'Ce qui se passe :'}</p>
             <div className="sc-types">
               {TYPES_BLOC.map(t => <button key={t.key} type="button" style={{ '--c': t.couleur } as React.CSSProperties} onClick={() => ajouter(t.key)}>{t.label}</button>)}
-            </div>
+              {blocs.length > 0 && (
+                <button type="button" className="sc-stop"
+                  onClick={() => setArret(avecAudio ? maintenant() : Math.max(...s.blocs.map(b => b.fin ?? b.debut)) + 10)}>
+                  <Icone nom="stop_circle" />Arrêt d'une boucle
+                </button>
+              )}
+            </div></>}
+            {arret !== null && (
+              <div className="sc-arret" role="group" aria-label="Choisir ce qui s'arrête">
+                <div className="sc-arret-tete">Qu'est-ce qui s'arrête à <ChampTemps label="Moment de l'arrêt" valeur={arret} onChange={v => { if (v === null) return false; setArret(v) }} /> ?
+                  <button type="button" className="sc-bouton" onClick={() => setArret(null)}>Annuler</button>
+                </div>
+                {enCours.length ? (
+                  <>
+                    <div className="sc-doux">Touche-la sur la frise, ou ici :</div>
+                    <div className="sc-types">
+                      {enCours.map(b => <button key={b.id} type="button" style={{ '--c': typeBloc(b.type).couleur } as React.CSSProperties} onClick={() => arreter(b.id)}>{typeBloc(b.type).label}{b.details ? ` : ${b.details.slice(0, 30)}` : ''} <small>depuis {formatTemps(b.debut)}</small></button>)}
+                    </div>
+                  </>
+                ) : <div className="sc-doux">Rien n'est en cours à ce moment-là. Change le moment, ou annule.</div>}
+              </div>
+            )}
           </div>
         )}
       </div>
 
-      {blocs.length > 0 && <Frise script={s} temps={avecAudio ? temps : null} onAller={avecAudio ? aller : undefined} />}
+      {blocs.length > 0 && <Frise script={s} temps={avecAudio ? temps : null} onAller={avecAudio ? aller : undefined} arret={arret} onArreter={arreter} />}
 
       {modifiable && !s.enregistrement_id && (
         <div className="sc-duree"><span id="sc-duree">Durée de l'impro</span><ChampTemps labelledBy="sc-duree" valeur={s.duree} vide="à préciser" onChange={v => { modifier({ duree: v || null }); return true }} /></div>
@@ -318,12 +348,12 @@ function FicheScript({ initial, auteur, modifiable, impro, onRetour, onChange, o
 
       {blocs.length === 0 ? (
         <p className="sc-vide">{!modifiable ? 'Cette frise est encore vide.' : avecAudio || s.enregistrement_id
-          ? 'Lance l’écoute. Dès que quelque chose entre, touche le bouton qui correspond : il se place au bon moment.'
-          : 'Touche un élément pour l’ajouter, puis indique à quel moment il entre. À peu près suffit.'}</p>
+          ? 'Lance l’écoute. Dès que quelque chose change, touche le bouton qui correspond : il se place au bon moment. Raconte ensuite ce qui se passe.'
+          : 'Touche ce qui entre, puis indique à quel moment. À peu près suffit.'}</p>
       ) : (
         <ol className="sc-blocs" aria-label="Déroulé de l'impro">
           {blocs.map(b => modifiable
-            ? <LigneBloc key={b.id} bloc={b} focus={b.id === nouveau && !avecAudio} maintenant={avecAudio ? maintenant : undefined} onAller={avecAudio ? aller : undefined}
+            ? <LigneBloc key={b.id} bloc={b} focus={b.id === nouveau && !avecAudio} onAller={avecAudio ? aller : undefined}
                 onChange={m => changerBloc(b.id, m)} onSupprime={() => modifier({ blocs: s.blocs.filter(x => x.id !== b.id) })} />
             : (
               <li key={b.id} className="sc-bloc lecture" style={{ '--c': typeBloc(b.type).couleur } as React.CSSProperties}>
@@ -334,14 +364,6 @@ function FicheScript({ initial, auteur, modifiable, impro, onRetour, onChange, o
               </li>
             ))}
         </ol>
-      )}
-
-      {modifiable ? (
-        <label className="sc-remarques">Ce que je remarque (facultatif)
-          <textarea rows={3} maxLength={10000} value={s.remarques} placeholder="Ce qui fonctionne, ce qui change, ce que j'aimerais refaire…" onChange={e => modifier({ remarques: e.target.value })} />
-        </label>
-      ) : s.remarques.trim() && (
-        <section className="sc-remarques"><h4>Remarques</h4><p>{s.remarques}</p></section>
       )}
 
       {modifiable && <button type="button" className="sc-bouton sc-danger" onClick={() => setASupprimer(true)}><Icone nom="delete" />Supprimer cette frise</button>}
@@ -359,8 +381,8 @@ function FicheScript({ initial, auteur, modifiable, impro, onRetour, onChange, o
 
 /* ── Une ligne modifiable ── */
 
-function LigneBloc({ bloc: b, focus, maintenant, onAller, onChange, onSupprime }: {
-  bloc: Bloc; focus: boolean; maintenant?: () => number; onAller?: (t: number) => void
+function LigneBloc({ bloc: b, focus, onAller, onChange, onSupprime }: {
+  bloc: Bloc; focus: boolean; onAller?: (t: number) => void
   onChange: (m: Partial<Bloc>) => void; onSupprime: () => void
 }) {
   const [erreur, setErreur] = useState('')
@@ -384,10 +406,9 @@ function LigneBloc({ bloc: b, focus, maintenant, onAller, onChange, onSupprime }
         </select>
         <span className="sc-temps">de <ChampTemps label={`${t.label} : début`} valeur={b.debut} focus={focus} onChange={v => v !== null && fixer({ debut: v })} /></span>
         <span className="sc-temps">à <ChampTemps label={`${t.label} : fin`} valeur={b.fin} vide="la fin" onChange={v => fixer({ fin: v })} /></span>
-        {maintenant && <button type="button" className="sc-bouton" onClick={() => fixer({ fin: maintenant() })}>S'arrête maintenant</button>}
         <button type="button" className="sc-retirer" onClick={onSupprime} aria-label={`Retirer ${t.label} à ${formatTemps(b.debut)}`} title="Retirer"><Icone nom="close" /></button>
       </div>
-      <input aria-label={`${t.label} : détails`} value={b.details} maxLength={500} placeholder="Détails : qui, quelles syllabes, quelles notes… (facultatif)" onChange={e => onChange({ details: e.target.value })} />
+      <input aria-label={`${t.label} : ce qui se passe`} value={b.details} maxLength={500} placeholder="Ce qui se passe : qui chante, quel son, quelles syllabes…" onChange={e => onChange({ details: e.target.value })} />
       {erreur && <p role="alert" className="sc-erreur">{erreur}</p>}
     </li>
   )
@@ -418,7 +439,11 @@ function ChampTemps({ valeur, onChange, label, labelledBy, vide, focus }: {
 
 /* ── Frise ── */
 
-function Frise({ script, temps, onAller }: { script: ScriptImpro; temps: number | null; onAller?: (t: number) => void }) {
+function Frise({ script, temps, onAller, arret = null, onArreter }: {
+  script: ScriptImpro; temps: number | null; onAller?: (t: number) => void
+  arret?: number | null; onArreter?: (id: string) => void // pendant le choix : on touche la boucle qui s'arrête
+}) {
+  const arretables = new Set(arret === null ? [] : blocsEnCours(script.blocs, arret).map(b => b.id))
   const duree = dureeScript(script)
   const pct = (t: number) => `${Math.min(100, (t / duree) * 100)}%`
   const pas = [10, 15, 30, 60, 120, 300, 600].find(p => duree / p <= 6) ?? 1200
@@ -430,11 +455,14 @@ function Frise({ script, temps, onAller }: { script: ScriptImpro; temps: number 
         const t = typeBloc(l.type)
         return (
           <div key={`${l.type}-${l.numero}`} className="sc-rang" style={{ '--c': t.couleur } as React.CSSProperties}>
-            <span className="sc-nom">{t.label}{l.numero ? ` ${l.numero}` : ''}</span>
+            <span className="sc-nom">{t.court}{l.numero ? ` ${l.numero}` : ''}</span>
             <div className="sc-piste">
               {l.blocs.map(b => {
                 const style = { left: pct(b.debut), width: pct((b.fin ?? duree) - b.debut) }
                 const libelle = `${t.label}, de ${formatTemps(b.debut)} à ${b.fin === null ? 'la fin' : formatTemps(b.fin)}${b.details ? ` : ${b.details}` : ''}`
+                if (arret !== null) return arretables.has(b.id)
+                  ? <button key={b.id} type="button" className="sc-arretable" style={style} title={`Arrêter : ${libelle}`} aria-label={`Arrêter à ${formatTemps(arret)} : ${libelle}`} onClick={() => onArreter?.(b.id)}>{b.details}</button>
+                  : <span key={b.id} className="sc-inactif" style={style}>{b.details}</span>
                 return onAller
                   ? <button key={b.id} type="button" style={style} title={libelle} aria-label={`Écouter : ${libelle}`} onClick={() => onAller(b.debut)}>{b.details}</button>
                   : <span key={b.id} style={style} title={libelle}>{b.details}</span>
@@ -447,7 +475,7 @@ function Frise({ script, temps, onAller }: { script: ScriptImpro; temps: number 
         <span />
         <div className="sc-piste">{reperes.map(t => <i key={t} style={{ left: pct(t) }}>{formatTemps(t)}</i>)}</div>
       </div>
-      {temps !== null && <div className="sc-tete-lecture" aria-hidden="true"><div style={{ left: pct(temps) }} /></div>}
+      {(arret ?? temps) !== null && <div className="sc-tete-lecture" aria-hidden="true"><div style={{ left: pct((arret ?? temps)!) }} /></div>}
     </div>
   )
 }
