@@ -2,7 +2,7 @@
 // Ajouter un outil : une ligne ici, son composant dans components/eleve/FocusOutils.tsx,
 // et sa page dans app/eleve/formation-focus/outils/<slug>/page.tsx.
 
-export type OutilSlug = 'scripts' | 'intervalles' | 'gammes' | 'cartes-harmonisation'
+export type OutilSlug = 'scripts' | 'intervalles' | 'gammes' | 'ressources' | 'cartes-harmonisation'
 
 export interface OutilFocus {
   slug: OutilSlug
@@ -40,5 +40,12 @@ export const OUTILS_FOCUS: OutilFocus[] = [
     description: '212 cartes pour chanter des accords à trois voix dans six modes. Écoute les trois voix, ou coupe-en une pour la chanter.',
     intro: 'Des boucles de 3 ou 4 accords à chanter à trois voix, dans six modes, avec des mouvements conjoints seulement. Écoute les trois voix, ou coupe-en une pour la chanter toi-même.',
     icon: 'view_column',
+  },
+  {
+    slug: 'ressources',
+    label: 'Ressources',
+    description: 'Des applis et des sites pour travailler sa justesse, son oreille et l’harmonie.',
+    intro: 'Des applis et des sites pour travailler sa justesse, son oreille et l’harmonie entre les séances.',
+    icon: 'bookmarks',
   },
 ]

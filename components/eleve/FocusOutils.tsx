@@ -6,6 +6,7 @@ import { OUTILS_FOCUS, type OutilSlug } from '@/lib/outils-focus'
 import { card } from '@/components/eleve/ui'
 import CartesHarmonisation from '@/components/eleve/CartesHarmonisation'
 import IntervallesMorceaux from '@/components/eleve/IntervallesMorceaux'
+import RessourcesFocus from '@/components/eleve/RessourcesFocus'
 import ScriptsImpro from '@/components/eleve/ScriptsImpro'
 import GammesPiano from '@/components/eleve/GammesPiano'
 
@@ -16,6 +17,7 @@ const COMPOSANTS: Record<OutilSlug, React.ComponentType<{ admin?: boolean }>> = 
   scripts: ScriptsImpro,
   intervalles: IntervallesMorceaux,
   gammes: GammesPiano,
+  ressources: RessourcesFocus,
   'cartes-harmonisation': CartesHarmonisation,
 }
 
