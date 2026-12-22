@@ -8,6 +8,7 @@ import type { User } from '@supabase/supabase-js'
 import { getMyTags } from '@/lib/student-access'
 import SuiviSeancesManager from '@/components/SuiviSeancesManager'
 import ExercicesManager from '@/components/ExercicesManager'
+import AteliersManager from '@/components/AteliersManager'
 import DevoirsManager from '@/components/DevoirsManager'
 import ElevesManager from '@/components/ElevesManager'
 import PaiementsManager from '@/components/PaiementsManager'
@@ -23,7 +24,7 @@ import DriveAttribution from '@/components/DriveAttribution'
 import { FOCUS_TAG } from '@/lib/formation-focus'
 import { useSidebar } from '@/lib/use-sidebar'
 
-type View = 'dashboard' | 'blog' | 'editor' | 'students' | 'suivi' | 'devoirs' | 'exercices' | 'paiements' | 'focus-calendrier' | 'focus-prep' | 'focus-videos' | 'focus-cosuivi' | 'focus-drive' | 'focus-outils' | 'focus-notions' | 'focus-exercices' | 'formation-focus' | 'reglages-etiquettes'
+type View = 'dashboard' | 'blog' | 'editor' | 'students' | 'suivi' | 'devoirs' | 'exercices' | 'ateliers' | 'paiements' | 'focus-calendrier' | 'focus-prep' | 'focus-videos' | 'focus-cosuivi' | 'focus-drive' | 'focus-outils' | 'focus-notions' | 'focus-exercices' | 'formation-focus' | 'reglages-etiquettes'
 type NavTarget = Exclude<View, 'editor'>
 
 // Menu de la sidebar ; un bloc avec `children` est un titre de section suivi de son sous-menu (comme dans /eleve)
@@ -34,6 +35,7 @@ const NAV: (NavItem | { label: string; icon: string; children: NavItem[] })[] = 
   { view: 'students', label: 'Élèves', icon: 'group' },
   { view: 'suivi', label: 'Suivi des séances', icon: 'history_edu' },
   { view: 'exercices', label: 'Exercices', icon: 'library_music' },
+  { view: 'ateliers', label: 'Ateliers', icon: 'view_timeline' },
   { view: 'paiements', label: 'Paiements', icon: 'payments' },
   {
     label: 'Formation Focus', icon: 'graphic_eq',
@@ -198,6 +200,7 @@ export default function AdminPage() {
     : view === 'suivi' ? 'Suivi des séances'
     : view === 'devoirs' ? 'Devoirs à rendre Formation Focus'
     : view === 'exercices' ? 'Exercices'
+    : view === 'ateliers' ? 'Ateliers'
     : view === 'paiements' ? 'Paiements'
     : view === 'focus-calendrier' ? 'Calendrier Formation Focus'
     : view === 'focus-prep' ? 'Préparation des séances Focus'
@@ -336,6 +339,9 @@ export default function AdminPage() {
           )}
           {view === 'exercices' && (
             <ExercicesManager />
+          )}
+          {view === 'ateliers' && (
+            <AteliersManager />
           )}
           {view === 'paiements' && (
             <PaiementsManager />
