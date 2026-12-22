@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { supabase } from '@/lib/supabase-client'
 import { card } from '@/components/eleve/ui'
-import { Modal, Field, ConfirmDialog, RowActions, rowActionsWidth, IconButton, SearchSelect, FilterPill, type ConfirmRequest, input, btnAccent, btnGhost, th, td } from '@/components/ManagerUI'
+import { Modal, Field, ConfirmDialog, creditExercice, RowActions, rowActionsWidth, IconButton, SearchSelect, FilterPill, type ConfirmRequest, input, btnAccent, btnGhost, th, td } from '@/components/ManagerUI'
 import { ExerciceForm } from '@/components/ExercicesManager'
 import { EXERCICE_COLUMNS, fetchNotions, notionLabels, type Exercice, type Notion } from '@/lib/suivi'
 import {
@@ -381,6 +381,7 @@ function AtelierEditor({ initial, exercices, notions, onExercicesChange, onNotio
                           ) : (
                             <span style={{ color: 'rgba(255,255,255,0.4)', fontStyle: 'italic', fontSize: '0.9rem' }}>Exercice introuvable</span>
                           )}
+                          {ex && creditExercice(ex) && <span style={{ fontSize: '0.72rem', color: 'rgba(255,255,255,0.4)' }}>{creditExercice(ex)}</span>}
                           {jeu && <span style={{ fontSize: '0.68rem', fontWeight: 600, padding: '0.1rem 0.5rem', borderRadius: 999, color: '#f2b84b', border: '1px solid rgba(242,184,75,0.5)', background: 'rgba(242,184,75,0.12)' }}>Jeu</span>}
                         </div>
                         <input

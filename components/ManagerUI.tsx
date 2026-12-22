@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import type { Exercice } from '@/lib/suivi'
+import { TYPES_NOTION, type Exercice, type Notion } from '@/lib/suivi'
 
 // Briques partagées des écrans de gestion (suivi des séances, exercices) : modale, champs, boutons, tableau.
 
@@ -118,39 +118,68 @@ export const btnGhost: React.CSSProperties = {
 
 /* ── Exercices et notions ─────────────────────────────── */
 
-/** Détail d'un exercice (modale) : notions et objectifs en étiquettes, puis description. */
-export function ExerciceDetail({ exercice, notions }: { exercice: Exercice; notions: string[] }) {
-  if (!notions.length && !exercice.description?.trim()) {
+/** Détail d'un exercice (modale) : notions, objectifs et autres étiquettes, description, puis auteur et source. */
+export function ExerciceDetail({ exercice, notions }: { exercice: Exercice; notions: Notion[] }) {
+  const credit = creditExercice(exercice)
+  if (!notions.length && !exercice.description?.trim() && !credit) {
     return <p style={{ fontSize: '0.85rem', color: 'rgba(255,255,255,0.4)', margin: 0 }}>Pas encore de détails pour cet exercice.</p>
   }
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-      {notions.length > 0 && (
-        <section>
-          <SectionLabel>Notions et objectifs</SectionLabel>
-          <NotionChips labels={notions} />
-        </section>
-      )}
+      {TYPES_NOTION.map(t => {
+        const labels = notions.filter(n => (n.type ?? null) === t.key).map(n => n.libelle)
+        return labels.length > 0 && (
+          <section key={t.label}>
+            <SectionLabel>{t.key ? t.pluriel : 'Étiquettes'}</SectionLabel>
+            <NotionChips labels={labels} tone={t.key} />
+          </section>
+        )
+      })}
       {exercice.description?.trim() && (
         <section>
           <SectionLabel>Description de l'exercice</SectionLabel>
           <p style={{ fontSize: '0.92rem', lineHeight: 1.65, color: 'rgba(255,255,255,0.88)', whiteSpace: 'pre-wrap', margin: 0 }}>{exercice.description}</p>
         </section>
       )}
+      {credit && (
+        <p style={{ fontSize: '0.78rem', color: 'rgba(255,255,255,0.5)', margin: 0, paddingTop: '0.75rem', borderTop: '1px solid rgba(255,255,255,0.08)' }}>
+          {credit}
+          {exercice.source_url && (
+            <> · <a href={exercice.source_url} target="_blank" rel="noopener noreferrer" style={{ color: '#e884c2' }}>voir la fiche d'origine</a></>
+          )}
+        </p>
+      )}
     </div>
   )
+}
+
+/** « Gaël Aubrit · Sources RIV », ou null. */
+export function creditExercice(exercice: Pick<Exercice, 'auteur' | 'source'>) {
+  const parts = [exercice.auteur?.trim(), exercice.source?.trim()].filter(Boolean)
+  return parts.length ? parts.join(' · ') : null
 }
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return <div style={{ fontSize: '0.68rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'rgba(255,255,255,0.35)', marginBottom: '0.45rem' }}>{children}</div>
 }
 
-export function NotionChips({ labels, onRemove }: { labels: string[]; onRemove?: (index: number) => void }) {
+const CHIP_TONES: Record<string, { color: string; border: string; background: string }> = {
+  notion: { color: '#d9c6ff', border: 'rgba(142,91,216,0.5)', background: 'rgba(142,91,216,0.15)' },
+  objectif: { color: '#f6b3d8', border: 'rgba(207,53,148,0.5)', background: 'rgba(207,53,148,0.14)' },
+  autre: { color: 'rgba(255,255,255,0.75)', border: 'rgba(255,255,255,0.25)', background: 'rgba(255,255,255,0.06)' },
+}
+
+export function NotionChips({ labels, onRemove, tone, tones }: {
+  labels: string[]
+  onRemove?: (index: number) => void
+  tone?: 'notion' | 'objectif' | null // couleur commune ; undefined = violet historique
+  tones?: ('notion' | 'objectif' | null | undefined)[] // couleur par étiquette
+}) {
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem' }}>
       {labels.map((label, i) => (
-        <span key={`${label}-${i}`} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.2rem', fontSize: '0.75rem', padding: onRemove ? '0.2rem 0.3rem 0.2rem 0.65rem' : '0.2rem 0.65rem', borderRadius: 999, color: '#d9c6ff', border: '1px solid rgba(142,91,216,0.5)', background: 'rgba(142,91,216,0.15)' }}>
+        <span key={`${label}-${i}`} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.2rem', fontSize: '0.75rem', padding: onRemove ? '0.2rem 0.3rem 0.2rem 0.65rem' : '0.2rem 0.65rem', borderRadius: 999, ...chipTone(tones ? tones[i] : tone) }}>
           {label}
           {onRemove && (
             <button type="button" onClick={() => onRemove(i)} aria-label={`Retirer ${label}`} style={{ display: 'inline-flex', padding: 0, border: 'none', background: 'transparent', color: 'inherit', cursor: 'pointer', opacity: 0.7 }}>
@@ -163,15 +192,20 @@ export function NotionChips({ labels, onRemove }: { labels: string[]; onRemove?:
   )
 }
 
+function chipTone(t: 'notion' | 'objectif' | null | undefined) {
+  const c = CHIP_TONES[t === undefined ? 'notion' : t ?? 'autre']
+  return { color: c.color, border: `1px solid ${c.border}`, background: c.background }
+}
+
 /**
  * Choix de notions dans une liste, avec recherche. Si aucune notion ne correspond exactement,
  * propose de la créer (onCreate doit l'insérer en base et renvoyer la notion créée).
  */
 export function NotionPicker({ notions, selected, onChange, onCreate }: {
-  notions: { id: string; libelle: string }[]
+  notions: Notion[]
   selected: string[]
   onChange: (ids: string[]) => void
-  onCreate: (libelle: string) => Promise<{ id: string; libelle: string } | null>
+  onCreate: (libelle: string) => Promise<Notion | null>
 }) {
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(false)
@@ -188,7 +222,11 @@ export function NotionPicker({ notions, selected, onChange, onCreate }: {
 
   const byId = new Map(notions.map(n => [n.id, n]))
   const q = query.trim().toLowerCase()
-  const matches = notions.filter(n => !selected.includes(n.id) && (!q || n.libelle.toLowerCase().includes(q))).slice(0, 50)
+  const rang = (n: Notion) => (n.type === 'notion' ? 0 : n.type === 'objectif' ? 1 : 2)
+  const matches = notions
+    .filter(n => !selected.includes(n.id) && (!q || normaliser(n.libelle).includes(normaliser(q))))
+    .sort((a, b) => rang(a) - rang(b) || a.libelle.localeCompare(b.libelle, 'fr'))
+    .slice(0, 80)
   const exact = notions.some(n => n.libelle.toLowerCase() === q)
 
   function add(id: string) {
@@ -208,7 +246,7 @@ export function NotionPicker({ notions, selected, onChange, onCreate }: {
   return (
     <div ref={boxRef} style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
       {selected.length > 0 && (
-        <NotionChips labels={selected.map(id => byId.get(id)?.libelle ?? '?')} onRemove={i => onChange(selected.filter((_, j) => j !== i))} />
+        <NotionChips labels={selected.map(id => byId.get(id)?.libelle ?? '?')} tones={selected.map(id => byId.get(id)?.type ?? null)} onRemove={i => onChange(selected.filter((_, j) => j !== i))} />
       )}
       <div style={{ position: 'relative' }}>
         <input
@@ -228,8 +266,13 @@ export function NotionPicker({ notions, selected, onChange, onCreate }: {
         />
         {open && (matches.length > 0 || (q && !exact)) && (
           <ul style={{ position: 'absolute', zIndex: 10, top: 'calc(100% + 4px)', left: 0, right: 0, maxHeight: 220, overflowY: 'auto', margin: 0, padding: '0.3rem', listStyle: 'none', borderRadius: '0.6rem', background: '#1f0d35', border: '1px solid rgba(255,255,255,0.15)', boxShadow: '0 12px 30px rgba(0,0,0,0.45)' }}>
-            {matches.map(n => (
+            {matches.map((n, i) => (
               <li key={n.id}>
+                {(i === 0 || rang(matches[i - 1]) !== rang(n)) && (
+                  <div style={{ padding: '0.45rem 0.7rem 0.2rem', fontSize: '0.62rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'rgba(255,255,255,0.35)' }}>
+                    {TYPES_NOTION[rang(n)].pluriel}
+                  </div>
+                )}
                 <button type="button" onClick={() => add(n.id)} className="hover:bg-white/10" style={pickerItem}>{n.libelle}</button>
               </li>
             ))}

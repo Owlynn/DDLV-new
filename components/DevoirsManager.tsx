@@ -6,7 +6,7 @@ import { card } from '@/components/eleve/ui'
 import { Modal, Field, FilterPill, ExerciceDetail, ConfirmDialog, RowActions, rowActionsWidth, type ConfirmRequest, input, btnAccent, btnGhost, th, td } from '@/components/ManagerUI'
 import { formatDay, parseDay, todayKey } from '@/lib/formation-focus'
 import { STUDENT_TAGS, type StudentTagKey } from '@/lib/student-tags'
-import { EXERCICE_COLUMNS, SUIVI_CONTEXTES, fetchNotions, notionLabels, tagInfo, type Exercice, type Notion, type SuiviContexte } from '@/lib/suivi'
+import { EXERCICE_COLUMNS, SUIVI_CONTEXTES, fetchNotions, notionLabels, notionsDe, tagInfo, type Exercice, type Notion, type SuiviContexte } from '@/lib/suivi'
 import { DEVOIR_COLUMNS, hasContent, type Devoir, type DevoirRendu } from '@/lib/devoirs'
 import { displayName, fetchFiches, type FicheEleve } from '@/lib/eleves'
 import { notifier } from '@/lib/co-suivi'
@@ -237,7 +237,7 @@ export default function DevoirsManager({ contexte, userId, canEdit, depotUrl }: 
       {/* Modale d'exercice : remplace celle du devoir, qui réapparaît à la fermeture */}
       {opened && openedExo && (
         <Modal title={openedExo.titre} subtitle="Exercice" onClose={() => setOpenedExo(null)}>
-          <ExerciceDetail exercice={openedExo} notions={notionLabels(openedExo, notions)} />
+          <ExerciceDetail exercice={openedExo} notions={notionsDe(openedExo, notions)} />
           <button type="button" onClick={() => setOpenedExo(null)} style={{ ...btnGhost, marginTop: '1.5rem' }}>
             <span className="material-symbols-outlined" style={{ fontSize: 17 }}>arrow_back</span>
             Retour au devoir

@@ -9,7 +9,7 @@ import SeancesNav from '@/components/SeancesNav'
 import { FOCUS_SEANCE_COLUMNS, PILIERS, PILIER_COLORS, toFocusSeance, type FocusSeance } from '@/lib/focus-seances'
 import { formatDay } from '@/lib/formation-focus'
 import { DEVOIR_COLUMNS, type Devoir } from '@/lib/devoirs'
-import { EXERCICE_COLUMNS, fetchNotions, notionLabels, type Exercice, type Notion } from '@/lib/suivi'
+import { EXERCICE_COLUMNS, fetchNotions, notionLabels, notionsDe, type Exercice, type Notion } from '@/lib/suivi'
 import { fetchFocusVideos, videoDate, videoLabel, videosDeSeance, videoThumbnail, type FocusVideo } from '@/lib/focus-videos'
 
 // Espace élève Formation Focus : les séances publiées depuis /admin → Préparation des séances Focus, en lecture seule.
@@ -78,7 +78,7 @@ export default function FocusSeancesEleve() {
 
       {openedExo && (
         <Modal title={openedExo.titre} subtitle="Exercice" onClose={() => setOpenedExo(null)}>
-          <ExerciceDetail exercice={openedExo} notions={notionLabels(openedExo, notions)} />
+          <ExerciceDetail exercice={openedExo} notions={notionsDe(openedExo, notions)} />
         </Modal>
       )}
     </div>

@@ -10,7 +10,7 @@ import { FOCUS_SEANCE_ADMIN_COLUMNS, PILIERS, PILIER_COLORS, dateSaisie, toFocus
 import SeancesNav from '@/components/SeancesNav'
 import { FOCUS_TAG, formatDay } from '@/lib/formation-focus'
 import { DEVOIR_COLUMNS, hasContent, type Devoir } from '@/lib/devoirs'
-import { EXERCICE_COLUMNS, fetchNotions, notionLabels, type Exercice, type Notion } from '@/lib/suivi'
+import { EXERCICE_COLUMNS, fetchNotions, notionLabels, notionsDe, type Exercice, type Notion } from '@/lib/suivi'
 
 // Onglet « Préparation des séances Focus » de /admin : une séance = une date + un thème, et pour chaque pilier
 // un texte et des exercices de la bibliothèque (public.exercices).
@@ -279,7 +279,7 @@ export default function FocusSeancesManager() {
 
       {viewingExo && !editingExo && (
         <Modal title={viewingExo.titre} subtitle="Exercice" onClose={() => setViewingExo(null)}>
-          <ExerciceDetail exercice={viewingExo} notions={notionLabels(viewingExo, new Map(notions.map(n => [n.id, n])))} />
+          <ExerciceDetail exercice={viewingExo} notions={notionsDe(viewingExo, new Map(notions.map(n => [n.id, n])))} />
           <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '1.5rem' }}>
             <button type="button" onClick={() => setEditingExo(viewingExo)} style={btnGhost}>
               <span className="material-symbols-outlined" aria-hidden="true" style={{ fontSize: 17 }}>edit</span>

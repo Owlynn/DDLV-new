@@ -23,17 +23,34 @@ export interface Exercice {
   notions_objectifs: string[] // ids de public.notions_objectifs
   visible_focus?: boolean // montré dans la page Exercices de Formation Focus, même sans séance ni devoir
   looper?: boolean | null // faisable seul·e au looper ; null : à préciser
+  auteur?: string | null // ex. « Gaël Aubrit »
+  source?: string | null // ex. « Sources RIV »
+  source_url?: string | null // lien vers la fiche d'origine
 }
 
-export const EXERCICE_COLUMNS = 'id, titre, description, notions_objectifs, visible_focus, looper'
+export const EXERCICE_COLUMNS = 'id, titre, description, notions_objectifs, visible_focus, looper, auteur, source, source_url'
 
 // Table public.notions_objectifs : liste réutilisable, choisie par recherche dans le formulaire d'exercice.
+export type TypeNotion = 'notion' | 'objectif'
+
 export interface Notion {
   id: string
   libelle: string
+  type?: TypeNotion | null // null : autre étiquette (Jeu, Fiche théorique…)
 }
 
-export const NOTION_COLUMNS = 'id, libelle'
+export const NOTION_COLUMNS = 'id, libelle, type'
+
+export const TYPES_NOTION: { key: TypeNotion | null; label: string; pluriel: string }[] = [
+  { key: 'notion', label: 'Notion', pluriel: 'Notions' },
+  { key: 'objectif', label: 'Objectif', pluriel: 'Objectifs' },
+  { key: null, label: 'Autre', pluriel: 'Autres étiquettes' },
+]
+
+/** Étiquettes d'un exercice (objets complets), dans l'ordre choisi. */
+export function notionsDe(exercice: Exercice, notions: Map<string, Notion>) {
+  return exercice.notions_objectifs.map(id => notions.get(id)).filter((n): n is Notion => !!n)
+}
 
 /** Libellés des notions d'un exercice, dans l'ordre choisi (les ids inconnus sont ignorés). */
 export function notionLabels(exercice: Exercice, notions: Map<string, Notion>) {

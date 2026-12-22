@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase-client'
 import { card } from '@/components/eleve/ui'
-import { Modal, Field, ConfirmDialog, RowActions, rowActionsWidth, NotionPicker, type ConfirmRequest, input, btnAccent, btnGhost, th, td } from '@/components/ManagerUI'
+import { Modal, Field, ConfirmDialog, creditExercice, RowActions, rowActionsWidth, NotionPicker, type ConfirmRequest, input, btnAccent, btnGhost, th, td } from '@/components/ManagerUI'
 import { EXERCICE_COLUMNS, createNotion, fetchNotions, notionLabels, type Exercice, type Notion } from '@/lib/suivi'
 
 type Draft = Omit<Exercice, 'id'> & { id?: string }
@@ -73,7 +73,7 @@ export default function ExercicesManager() {
   const notionById = new Map(notions.map(n => [n.id, n]))
   const q = search.trim().toLowerCase()
   const shown = q
-    ? exercices.filter(e => [e.titre, e.description, ...notionLabels(e, notionById)].some(v => v?.toLowerCase().includes(q)))
+    ? exercices.filter(e => [e.titre, e.description, e.auteur, e.source, ...notionLabels(e, notionById)].some(v => v?.toLowerCase().includes(q)))
     : exercices
 
   return (
@@ -123,7 +123,10 @@ export default function ExercicesManager() {
                     className="hover:bg-white/5 focus-visible:bg-white/5 outline-none"
                     style={{ cursor: 'pointer', borderTop: '1px solid rgba(255,255,255,0.07)', transition: 'background 0.15s' }}
                   >
-                    <td style={{ ...td, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{e.titre}</td>
+                    <td style={{ ...td, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      {e.titre}
+                      {creditExercice(e) && <div style={{ fontSize: '0.72rem', fontWeight: 400, color: 'rgba(255,255,255,0.4)', overflow: 'hidden', textOverflow: 'ellipsis' }}>{creditExercice(e)}</div>}
+                    </td>
                     <td className="hidden sm:table-cell" style={{ ...td, color: 'rgba(255,255,255,0.6)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {notionLabels(e, notionById).join(' · ') || <span style={{ color: 'rgba(255,255,255,0.3)' }}>—</span>}
                     </td>
@@ -186,6 +189,9 @@ export function ExerciceForm({ draft: initial, usedIn, notions, onNotionCreated,
       notions_objectifs: draft.notions_objectifs,
       visible_focus: !!draft.visible_focus,
       looper: draft.looper ?? null,
+      auteur: draft.auteur?.trim() || null,
+      source: draft.source?.trim() || null,
+      source_url: draft.source_url?.trim() || null,
       updated_at: new Date().toISOString(),
     }
     const { error } = draft.id
@@ -218,6 +224,18 @@ export function ExerciceForm({ draft: initial, usedIn, notions, onNotionCreated,
 
       <Field label="Description de l'exercice">
         <textarea value={draft.description ?? ''} onChange={e => update({ description: e.target.value })} rows={6} placeholder="Déroulé, consignes, variantes…" style={{ ...input, resize: 'vertical', lineHeight: 1.5 }} />
+      </Field>
+
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '1rem' }}>
+        <Field label="Auteur">
+          <input value={draft.auteur ?? ''} onChange={e => update({ auteur: e.target.value })} placeholder="Ex. : Gaël Aubrit" style={input} />
+        </Field>
+        <Field label="Source">
+          <input value={draft.source ?? ''} onChange={e => update({ source: e.target.value })} placeholder="Ex. : Sources RIV" style={input} />
+        </Field>
+      </div>
+      <Field label="Lien vers la source">
+        <input type="url" value={draft.source_url ?? ''} onChange={e => update({ source_url: e.target.value })} placeholder="https://…" style={input} />
       </Field>
 
       <Field label="Faisable au looper">

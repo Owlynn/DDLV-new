@@ -9,7 +9,7 @@ import { ExerciceForm } from '@/components/ExercicesManager'
 import { dateCourte } from '@/lib/co-suivi'
 import { FOCUS_TAG } from '@/lib/formation-focus'
 import { FOCUS_SEANCE_COLUMNS, toFocusSeance, type FocusSeance } from '@/lib/focus-seances'
-import { EXERCICE_COLUMNS, fetchNotions, notionLabels, type Exercice, type Notion } from '@/lib/suivi'
+import { EXERCICE_COLUMNS, fetchNotions, notionLabels, notionsDe, type Exercice, type Notion } from '@/lib/suivi'
 
 // Tous les exercices vus en Formation Focus, en cartes : ceux des séances publiées, des devoirs Focus,
 // et ceux marqués « visible_focus ». Espace élève (lecture) et /admin → Formation Focus → Exercices (ajout, modification ;
@@ -132,7 +132,7 @@ export default function FocusExercices({ admin = false }: { admin?: boolean }) {
       {ouvert && (
         <Modal title={ouvert.exo.titre} subtitle="Exercice" onClose={() => setOuvert(null)}>
           {ouvert.exo.description?.trim()
-            ? <ExerciceDetail exercice={ouvert.exo} notions={notionLabels(ouvert.exo, parId)} />
+            ? <ExerciceDetail exercice={ouvert.exo} notions={notionsDe(ouvert.exo, parId)} />
             : <div style={{ color: doux, fontSize: '0.95rem' }}>Explication à venir.</div>}
           <div style={{ marginTop: '1.1rem' }}><Looper exo={ouvert.exo} admin={admin} /></div>
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', marginTop: '1.4rem' }}>

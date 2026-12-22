@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase-client'
 import { getMyTags } from '@/lib/student-access'
+import { creditExercice } from '@/components/ManagerUI'
 import { EXERCICE_COLUMNS, fetchNotions, type Exercice, type Notion } from '@/lib/suivi'
 import { ATELIER_COLUMNS, estUnJeu, formatDateLongue, formatDuree, formatHeure, horaires, idEtiquetteJeu, type Atelier } from '@/lib/ateliers'
 
@@ -110,6 +111,7 @@ export default function AtelierPdfPage() {
                         {jeu && <span className="atelier-pdf-chip">Jeu</span>}
                         <span className="atelier-pdf-duree">{formatDuree(el.duree || 0)}</span>
                       </div>
+                      {ex && creditExercice(ex) && <p className="atelier-pdf-credit">{creditExercice(ex)}</p>}
                       {el.type === 'exercice' && avecNotes && el.note?.trim() && <p className="atelier-pdf-note">{el.note}</p>}
                       {el.type === 'exercice' && avecDescriptions && ex?.description?.trim() && <p className="atelier-pdf-text">{ex.description}</p>}
                     </div>
@@ -194,6 +196,7 @@ const css = `
   padding: 0.5mm 2mm; border-radius: 999px; color: #8a5a00; background: #fbecc8;
 }
 .atelier-pdf-duree { margin-left: auto; font-size: 9.5pt; color: #8b7aa8; white-space: nowrap; }
+.atelier-pdf-credit { margin: 0.6mm 0 0; font-size: 8.5pt; color: #9a8bb5; letter-spacing: 0.02em; }
 .atelier-pdf-note { margin: 1.2mm 0 0; font-size: 10pt; color: ${ROSE}; font-weight: 500; }
 .atelier-pdf-text { margin: 1.2mm 0 0; font-size: 9.5pt; line-height: 1.55; color: #4d3f66; white-space: pre-wrap; }
 .atelier-pdf-footer {

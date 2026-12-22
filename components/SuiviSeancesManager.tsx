@@ -6,7 +6,7 @@ import { card } from '@/components/eleve/ui'
 import { Modal, Field, SearchSelect, FilterPill, IconButton, ExerciceDetail, ConfirmDialog, RowActions, rowActionsWidth, type ConfirmRequest, input, btnAccent, btnGhost, th, td } from '@/components/ManagerUI'
 import { formatDay, todayKey } from '@/lib/formation-focus'
 import { STUDENT_TAGS, type StudentTagKey } from '@/lib/student-tags'
-import { EXERCICE_COLUMNS, SUIVI_CONTEXTES, fetchNotions, notionLabels, tagInfo, type Exercice, type Notion, type SuiviContexte, type SuiviSeance } from '@/lib/suivi'
+import { EXERCICE_COLUMNS, SUIVI_CONTEXTES, fetchNotions, notionLabels, notionsDe, tagInfo, type Exercice, type Notion, type SuiviContexte, type SuiviSeance } from '@/lib/suivi'
 
 type Draft = Omit<SuiviSeance, 'id'> & { id?: string }
 
@@ -152,7 +152,7 @@ export default function SuiviSeancesManager({ contexte, canEdit }: { contexte?: 
       {/* Modale d'exercice : remplace celle de la séance, qui réapparaît à la fermeture */}
       {opened && openedExo && !draft && (
         <Modal title={openedExo.titre} subtitle="Exercice" onClose={() => setOpenedExoId(null)}>
-          <ExerciceDetail exercice={openedExo} notions={notionLabels(openedExo, notions)} />
+          <ExerciceDetail exercice={openedExo} notions={notionsDe(openedExo, notions)} />
           <button type="button" onClick={() => setOpenedExoId(null)} style={{ ...btnGhost, marginTop: '1.5rem' }}>
             <span className="material-symbols-outlined" style={{ fontSize: 17 }}>arrow_back</span>
             Retour à la séance

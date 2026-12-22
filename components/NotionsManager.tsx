@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '@/lib/supabase-client'
 import { card } from '@/components/eleve/ui'
-import { ConfirmDialog, Field, Modal, RowActions, SearchSelect, normaliser, rowActionsWidth, type ConfirmRequest, input, btnAccent, btnDanger, th, td } from '@/components/ManagerUI'
-import { createNotion, fetchNotions, type Notion } from '@/lib/suivi'
+import { ConfirmDialog, Field, FilterPill, Modal, RowActions, SearchSelect, normaliser, rowActionsWidth, type ConfirmRequest, input, btnAccent, btnDanger, th, td } from '@/components/ManagerUI'
+import { TYPES_NOTION, createNotion, fetchNotions, type Notion, type TypeNotion } from '@/lib/suivi'
 
 // Réglages → Étiquettes des exercices : la liste public.notions_objectifs (les « notions et objectifs »
 // choisies dans chaque exercice). Création, renommage, fusion de deux étiquettes, suppression.
@@ -13,6 +13,24 @@ import { createNotion, fetchNotions, type Notion } from '@/lib/suivi'
 interface ExerciceLite { id: string; titre: string; notions_objectifs: string[] }
 
 type Tri = 'alpha' | 'usage'
+type FiltreType = 'tous' | TypeNotion | 'autre'
+const TYPE_COULEUR: Record<string, string> = { notion: '#b18cf0', objectif: '#e884c2', autre: 'rgba(255,255,255,0.6)' }
+
+/** Liste déroulante du type d'une étiquette. */
+function TypeSelect({ value, onChange, compact }: { value: TypeNotion | null | undefined; onChange: (t: TypeNotion | null) => void; compact?: boolean }) {
+  return (
+    <select
+      aria-label="Type de l’étiquette"
+      value={value ?? ''}
+      onChange={e => onChange((e.target.value || null) as TypeNotion | null)}
+      onClick={e => e.stopPropagation()}
+      onKeyDown={e => e.stopPropagation()}
+      style={{ ...input, padding: compact ? '0.3rem 0.45rem' : undefined, fontSize: compact ? '0.78rem' : undefined, color: TYPE_COULEUR[value ?? 'autre'] }}
+    >
+      {TYPES_NOTION.map(t => <option key={t.label} value={t.key ?? ''} style={{ background: '#1a0b2e', color: '#fff' }}>{t.label}</option>)}
+    </select>
+  )
+}
 
 export default function NotionsManager() {
   const [notions, setNotions] = useState<Notion[]>([])
@@ -22,6 +40,8 @@ export default function NotionsManager() {
   const [search, setSearch] = useState('')
   const [tri, setTri] = useState<Tri>('alpha')
   const [nouvelle, setNouvelle] = useState('')
+  const [nouvelleType, setNouvelleType] = useState<TypeNotion | null>('objectif')
+  const [filtreType, setFiltreType] = useState<FiltreType>('tous')
   const [adding, setAdding] = useState(false)
   const [ouverte, setOuverte] = useState<Notion | null>(null)
   const [confirmReq, setConfirmReq] = useState<ConfirmRequest | null>(null)
@@ -48,6 +68,7 @@ export default function NotionsManager() {
   const q = normaliser(search)
   const shown = notions
     .filter(n => !q || normaliser(n.libelle).includes(q))
+    .filter(n => filtreType === 'tous' || (n.type ?? 'autre') === filtreType)
     .sort((a, b) => tri === 'usage'
       ? (usage.get(b.id)?.length ?? 0) - (usage.get(a.id)?.length ?? 0) || a.libelle.localeCompare(b.libelle, 'fr')
       : a.libelle.localeCompare(b.libelle, 'fr'))
@@ -63,7 +84,9 @@ export default function NotionsManager() {
     setAdding(false)
     if (!notion) { setError(`Création impossible : ${error ?? 'erreur inconnue'}`); return }
     setNouvelle('')
-    setNotions(list => [...list.filter(n => n.id !== notion.id), notion])
+    const typee = { ...notion, type: nouvelleType }
+    if (nouvelleType) await supabase.from('notions_objectifs').update({ type: nouvelleType }).eq('id', notion.id)
+    setNotions(list => [...list.filter(n => n.id !== notion.id), typee])
   }
 
   /** Remplace l'étiquette `source` par `cible` (ou la retire si cible = null) dans tous les exercices. */
@@ -85,6 +108,13 @@ export default function NotionsManager() {
     setNotions(list => list.map(x => (x.id === n.id ? { ...x, libelle: l } : x)))
     setOuverte(o => (o?.id === n.id ? { ...o, libelle: l } : o))
     return null
+  }
+
+  async function changerType(n: Notion, type: TypeNotion | null) {
+    const { error } = await supabase.from('notions_objectifs').update({ type }).eq('id', n.id)
+    if (error) { setError(`Modification impossible : ${error.message}`); return }
+    setNotions(list => list.map(x => (x.id === n.id ? { ...x, type } : x)))
+    setOuverte(o => (o?.id === n.id ? { ...o, type } : o))
   }
 
   function demanderFusion(source: Notion, cible: Notion) {
@@ -147,11 +177,21 @@ export default function NotionsManager() {
         </label>
         <form onSubmit={e => { e.preventDefault(); ajouter() }} style={{ display: 'flex', gap: '0.5rem', flex: '1 1 280px', justifyContent: 'flex-end' }}>
           <input value={nouvelle} onChange={e => setNouvelle(e.target.value)} placeholder="Nouvelle étiquette" aria-label="Nouvelle étiquette" style={{ ...input, flex: 1, minWidth: 0, maxWidth: 240 }} />
+          <TypeSelect value={nouvelleType} onChange={setNouvelleType} />
           <button type="submit" disabled={!nouvelle.trim() || adding} style={{ ...btnAccent, opacity: nouvelle.trim() && !adding ? 1 : 0.5 }}>
             <span className="material-symbols-outlined" aria-hidden="true" style={{ fontSize: 17 }}>add</span>
             {adding ? 'Ajout…' : 'Ajouter'}
           </button>
         </form>
+      </div>
+
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem', marginBottom: '1rem' }}>
+        <FilterPill active={filtreType === 'tous'} onClick={() => setFiltreType('tous')} color="#cf3594">Toutes</FilterPill>
+        {TYPES_NOTION.map(t => {
+          const k = (t.key ?? 'autre') as FiltreType
+          const nb = notions.filter(n => (n.type ?? 'autre') === k).length
+          return <FilterPill key={t.label} active={filtreType === k} onClick={() => setFiltreType(k)} color={TYPE_COULEUR[k]}>{t.pluriel} ({nb})</FilterPill>
+        })}
       </div>
 
       {error && <p role="alert" style={{ color: '#f87171', fontSize: '0.85rem', marginBottom: '1rem' }}>{error}</p>}
@@ -170,6 +210,7 @@ export default function NotionsManager() {
               <thead>
                 <tr style={{ textAlign: 'left' }}>
                   <th style={th}>Étiquette</th>
+                  <th style={{ ...th, width: '8.5rem' }}>Type</th>
                   <th style={{ ...th, width: '7.5rem' }}>Exercices</th>
                   <th style={{ ...th, width: rowActionsWidth(true) }} aria-label="Actions" />
                 </tr>
@@ -188,6 +229,7 @@ export default function NotionsManager() {
                       style={{ cursor: 'pointer', borderTop: '1px solid rgba(255,255,255,0.07)', transition: 'background 0.15s' }}
                     >
                       <td style={{ ...td, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{n.libelle}</td>
+                      <td style={{ ...td, padding: '0.4rem 1rem' }}><TypeSelect compact value={n.type} onChange={t => changerType(n, t)} /></td>
                       <td style={{ ...td, color: nb ? 'rgba(255,255,255,0.6)' : 'rgba(255,255,255,0.3)' }}>{nb || 'aucun'}</td>
                       <td style={{ ...td, textAlign: 'right', padding: '0.5rem 0.75rem' }}>
                         <RowActions onDelete={() => demanderSuppression(n)} deleteTitle={`Supprimer l’étiquette « ${n.libelle} »`} />
