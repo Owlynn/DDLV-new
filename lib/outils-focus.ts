@@ -2,7 +2,7 @@
 // Ajouter un outil : une ligne ici, son composant dans components/eleve/FocusOutils.tsx,
 // et sa page dans app/eleve/formation-focus/outils/<slug>/page.tsx.
 
-export type OutilSlug = 'scripts' | 'gammes' | 'cartes-harmonisation'
+export type OutilSlug = 'scripts' | 'intervalles' | 'gammes' | 'cartes-harmonisation'
 
 export interface OutilFocus {
   slug: OutilSlug
@@ -19,6 +19,13 @@ export const OUTILS_FOCUS: OutilFocus[] = [
     description: 'Écoute une impro et note ce qui entre, à quel moment, pour voir sa structure et pouvoir la rejouer en groupe.',
     intro: 'Écoute une impro et note ce qui s’y passe : un solo au début, une boucle rythmique à 2 min, puis une harmonie… Les timings peuvent être approximatifs. Tout le groupe peut voir ta frise.',
     icon: 'view_timeline',
+  },
+  {
+    slug: 'intervalles',
+    label: "Bibliothèque d'intervalles",
+    description: 'Des morceaux connus pour reconnaître chaque intervalle, en montant et en descendant. Tu peux aussi ajouter les tiens.',
+    intro: 'Écoute l’intervalle, puis trouve le morceau qui te parle le plus. Tu peux ajouter les tiens : tout le groupe les verra.',
+    icon: 'library_music',
   },
   {
     slug: 'gammes',

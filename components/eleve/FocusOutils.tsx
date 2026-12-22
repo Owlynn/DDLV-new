@@ -5,14 +5,16 @@ import Link from 'next/link'
 import { OUTILS_FOCUS, type OutilSlug } from '@/lib/outils-focus'
 import { card } from '@/components/eleve/ui'
 import CartesHarmonisation from '@/components/eleve/CartesHarmonisation'
+import IntervallesMorceaux from '@/components/eleve/IntervallesMorceaux'
 import ScriptsImpro from '@/components/eleve/ScriptsImpro'
 import GammesPiano from '@/components/eleve/GammesPiano'
 
 // Section « Outils », partagée : pages séparées dans l'espace élève, tout dans le même onglet dans /admin.
 
 const BASE = '/eleve/formation-focus/outils'
-const COMPOSANTS: Record<OutilSlug, React.ComponentType> = {
+const COMPOSANTS: Record<OutilSlug, React.ComponentType<{ admin?: boolean }>> = {
   scripts: ScriptsImpro,
+  intervalles: IntervallesMorceaux,
   gammes: GammesPiano,
   'cartes-harmonisation': CartesHarmonisation,
 }
@@ -66,7 +68,7 @@ export function OutilVue({ slug, onBack }: { slug: OutilSlug; onBack?: () => voi
         <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff', marginBottom: '0.3rem' }}>{outil.label}</h2>
         <p style={{ color: 'rgba(255,255,255,0.6)', maxWidth: 760, lineHeight: 1.5 }}>{outil.intro}</p>
       </div>
-      <Composant />
+      <Composant admin={!!onBack} />
     </div>
   )
 }

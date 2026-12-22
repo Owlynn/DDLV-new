@@ -184,6 +184,7 @@ export function ExerciceForm({ draft: initial, usedIn, notions, onNotionCreated,
       titre,
       description: draft.description?.trim() || null,
       notions_objectifs: draft.notions_objectifs,
+      visible_focus: !!draft.visible_focus,
       updated_at: new Date().toISOString(),
     }
     const { error } = draft.id
@@ -217,6 +218,11 @@ export function ExerciceForm({ draft: initial, usedIn, notions, onNotionCreated,
       <Field label="Description de l'exercice">
         <textarea value={draft.description ?? ''} onChange={e => update({ description: e.target.value })} rows={6} placeholder="Déroulé, consignes, variantes…" style={{ ...input, resize: 'vertical', lineHeight: 1.5 }} />
       </Field>
+
+      <label style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', fontSize: '0.88rem', cursor: 'pointer' }}>
+        <input type="checkbox" checked={!!draft.visible_focus} onChange={e => update({ visible_focus: e.target.checked })} style={{ width: 19, height: 19, flexShrink: 0, accentColor: '#cf3594' }} />
+        Toujours visible dans la page Exercices de la Formation Focus, même sans séance ni devoir
+      </label>
 
       {usedIn > 0 && (
         <p style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.4)', margin: 0 }}>
