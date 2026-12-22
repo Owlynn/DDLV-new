@@ -12,7 +12,7 @@ import {
 import './ScriptsImpro.css'
 
 // Scripter une impro : on l'écoute et on note ce qui entre, à quel moment et jusqu'à quand. La frise montre la structure.
-// Tout le groupe voit tous les scripts ; chacun ne modifie que les siens (RLS de impro_scripts).
+// Deux onglets : mes frises (saisie) et celles des autres (lecture). Chacun ne modifie que les siennes (RLS de impro_scripts).
 
 const Icone = ({ nom }: { nom: string }) => <span className="material-symbols-outlined" aria-hidden="true">{nom}</span>
 
@@ -22,6 +22,7 @@ export default function ScriptsImpro() {
   const [moi, setMoi] = useState<string | null>(null)
   const [ouvert, setOuvert] = useState<string | null>(null)
   const [creation, setCreation] = useState<string | null>(null) // null : fermé ; sinon l'enregistrement présélectionné ('' : aucun)
+  const [onglet, setOnglet] = useState<'miennes' | 'autres'>('miennes')
   const [erreur, setErreur] = useState('')
 
   useEffect(() => {
@@ -76,30 +77,43 @@ export default function ScriptsImpro() {
     <li key={s.id}>
       <button type="button" className="sc-carte" onClick={() => setOuvert(s.id)}>
         <strong>{s.titre || 'Sans titre'}</strong>
-        <span className="sc-doux">{s.auteur_id === moi ? 'Moi' : nom(s.auteur_id)} · {s.blocs.length} élément{s.blocs.length > 1 ? 's' : ''}{s.duree ? ` · ${formatTemps(s.duree)}` : ''}</span>
+        <span className="sc-doux">{s.blocs.length} élément{s.blocs.length > 1 ? 's' : ''}{s.duree ? ` · ${formatTemps(s.duree)}` : ''}</span>
         {s.blocs.length > 0 && <MiniFrise script={s} />}
       </button>
     </li>
   )
 
+  const parPersonne = [...new Set(autres.map(s => s.auteur_id))]
+    .map(id => ({ id, nom: nom(id), frises: autres.filter(s => s.auteur_id === id) }))
+    .sort((a, b) => a.nom.localeCompare(b.nom, 'fr'))
+
   return (
     <div className="scripts">
-      {creation === null ? (
-        <button type="button" className="sc-principal" onClick={() => setCreation('')}><Icone nom="add" />Nouveau script</button>
-      ) : (
-        <NouveauScript
-          donnees={donnees} moi={moi} preselection={creation} onAnnuler={() => setCreation(null)}
-          onCree={s => { setScripts(l => [s, ...l]); setCreation(null); setOuvert(s.id) }}
-        />
-      )}
-      <section aria-labelledby="sc-miens">
-        <h3 id="sc-miens">Mes scripts</h3>
-        {miens.length ? <ul className="sc-grille">{miens.map(carte)}</ul> : <p className="sc-doux">Pas encore de script. Choisis une impro et note ce qui s'y passe.</p>}
-      </section>
-      <section aria-labelledby="sc-autres">
-        <h3 id="sc-autres">Les scripts du groupe</h3>
-        {autres.length ? <ul className="sc-grille">{autres.map(carte)}</ul> : <p className="sc-doux">Personne d'autre n'a encore partagé de script.</p>}
-      </section>
+      <div className="sc-onglets" role="group" aria-label="Frises à afficher">
+        <button type="button" aria-pressed={onglet === 'miennes'} onClick={() => setOnglet('miennes')}>Mes frises{miens.length ? ` (${miens.length})` : ''}</button>
+        <button type="button" aria-pressed={onglet === 'autres'} onClick={() => setOnglet('autres')}>Voir les frises des autres{autres.length ? ` (${autres.length})` : ''}</button>
+      </div>
+
+      {onglet === 'miennes' ? (
+        <>
+          {creation === null ? (
+            <button type="button" className="sc-principal" onClick={() => setCreation('')}><Icone nom="add" />Nouvelle frise</button>
+          ) : (
+            <NouveauScript
+              donnees={donnees} moi={moi} preselection={creation} onAnnuler={() => setCreation(null)}
+              onCree={s => { setScripts(l => [s, ...l]); setCreation(null); setOuvert(s.id) }}
+            />
+          )}
+          <section aria-label="Mes frises">
+            {miens.length ? <ul className="sc-grille">{miens.map(carte)}</ul> : <p className="sc-doux">Pas encore de frise. Choisis une impro et note ce qui s'y passe.</p>}
+          </section>
+        </>
+      ) : parPersonne.length ? parPersonne.map(p => (
+        <section key={p.id} aria-labelledby={`sc-p-${p.id}`}>
+          <h3 id={`sc-p-${p.id}`}>{p.nom}</h3>
+          <ul className="sc-grille">{p.frises.map(carte)}</ul>
+        </section>
+      )) : <p className="sc-doux">Personne d'autre n'a encore fait de frise.</p>}
     </div>
   )
 }
@@ -260,7 +274,7 @@ function FicheScript({ initial, auteur, modifiable, impro, onRetour, onChange, o
   return (
     <>
       <div className="sc-tete">
-        <button type="button" className="sc-bouton" onClick={onRetour}><Icone nom="arrow_back" />Tous les scripts</button>
+        <button type="button" className="sc-bouton" onClick={onRetour}><Icone nom="arrow_back" />{modifiable ? 'Mes frises' : 'Les frises des autres'}</button>
         {modifiable && (
           <span role="status" className={etat === 'erreur' ? 'sc-erreur' : 'sc-doux'}>
             {etat === 'ok' ? 'Enregistré' : etat === 'attente' ? 'Enregistrement…' : 'Pas enregistré'}
@@ -270,9 +284,9 @@ function FicheScript({ initial, auteur, modifiable, impro, onRetour, onChange, o
       </div>
 
       {modifiable
-        ? <input className="sc-titre" aria-label="Titre du script" value={s.titre} maxLength={200} placeholder="Titre" onChange={e => modifier({ titre: e.target.value })} />
+        ? <input className="sc-titre" aria-label="Titre de la frise" value={s.titre} maxLength={200} placeholder="Titre" onChange={e => modifier({ titre: e.target.value })} />
         : <h3 className="sc-titre">{s.titre || 'Sans titre'}</h3>}
-      <p className="sc-doux">{modifiable ? 'Mon script' : `Script de ${auteur}`}{impro && impro !== s.titre ? ` · ${impro}` : ''}</p>
+      <p className="sc-doux">{modifiable ? 'Ma frise' : `Frise de ${auteur}`}{impro && impro !== s.titre ? ` · ${impro}` : ''}</p>
 
       <div className="sc-collant">
         {s.enregistrement_id && (
@@ -303,7 +317,7 @@ function FicheScript({ initial, auteur, modifiable, impro, onRetour, onChange, o
       )}
 
       {blocs.length === 0 ? (
-        <p className="sc-vide">{!modifiable ? 'Ce script est encore vide.' : avecAudio || s.enregistrement_id
+        <p className="sc-vide">{!modifiable ? 'Cette frise est encore vide.' : avecAudio || s.enregistrement_id
           ? 'Lance l’écoute. Dès que quelque chose entre, touche le bouton qui correspond : il se place au bon moment.'
           : 'Touche un élément pour l’ajouter, puis indique à quel moment il entre. À peu près suffit.'}</p>
       ) : (
@@ -330,12 +344,12 @@ function FicheScript({ initial, auteur, modifiable, impro, onRetour, onChange, o
         <section className="sc-remarques"><h4>Remarques</h4><p>{s.remarques}</p></section>
       )}
 
-      {modifiable && <button type="button" className="sc-bouton sc-danger" onClick={() => setASupprimer(true)}><Icone nom="delete" />Supprimer ce script</button>}
+      {modifiable && <button type="button" className="sc-bouton sc-danger" onClick={() => setASupprimer(true)}><Icone nom="delete" />Supprimer cette frise</button>}
       {/* Hors de .scripts : une modale fixe y serait décalée par le conteneur */}
       {aSupprimer && createPortal(
         <div style={{ color: '#fff' }}>
           <ConfirmDialog
-            request={{ title: 'Supprimer ce script ?', message: 'Le script et tous ses éléments seront effacés. L’enregistrement de l’impro, lui, reste dans le Co-suivi.', onConfirm: supprimer }}
+            request={{ title: 'Supprimer cette frise ?', message: 'La frise et tous ses éléments seront effacés. L’enregistrement de l’impro, lui, reste dans le Co-suivi.', onConfirm: supprimer }}
             onClose={() => setASupprimer(false)}
           />
         </div>, document.body)}

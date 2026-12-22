@@ -24,6 +24,12 @@
 .sc-form select,.sc-form input{width:100%;font-weight:400}
 .sc-actions{display:flex;flex-wrap:wrap;gap:.6rem}
 
+/* Onglets */
+.sc-onglets{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:1.25rem}
+.sc-onglets button{flex:0 1 auto;min-height:44px;padding:.5rem 1.1rem;border-radius:.75rem;border:1px solid var(--bord);background:rgba(255,255,255,.04);color:rgba(255,255,255,.8);font-size:.9rem;font-weight:600}
+.sc-onglets button:hover{background:rgba(255,255,255,.1)}
+.sc-onglets button[aria-pressed=true]{background:rgba(207,53,148,.2);border-color:rgba(207,53,148,.65);color:#fff}
+
 /* Liste */
 .sc-grille{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:.9rem}
 .sc-carte{display:flex;flex-direction:column;gap:.45rem;width:100%;height:100%;padding:1rem;border-radius:1rem;text-align:left;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}

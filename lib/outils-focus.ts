@@ -17,7 +17,7 @@ export const OUTILS_FOCUS: OutilFocus[] = [
     slug: 'scripts',
     label: 'Scripter une impro',
     description: 'Écoute une impro et note ce qui entre, à quel moment, pour voir sa structure et pouvoir la rejouer en groupe.',
-    intro: 'Écoute une impro et note ce qui s’y passe : un solo au début, une beatbox à 2 min, puis un tapis… Les timings peuvent être approximatifs. Tout le groupe voit les scripts.',
+    intro: 'Écoute une impro et note ce qui s’y passe : un solo au début, une beatbox à 2 min, puis un tapis… Les timings peuvent être approximatifs. Tout le groupe peut voir ta frise.',
     icon: 'view_timeline',
   },
   {
