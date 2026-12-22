@@ -1,0 +1,54 @@
+/* Schéma des gammes au piano. Tout est limité à .gammes ; le `!important` sur les <p> répond à app/globals.css. */
+.gammes{--ton:#4db8c8;--demi:#f07cc0;--violet:#5b2ab5;--rose:#cf3594;--doux:rgba(255,255,255,.68);container-type:inline-size;max-width:1080px;color:#fff}
+.gammes button,.gammes select{font:inherit;color:inherit}
+.gammes :focus-visible{outline:2px solid #fff!important;outline-offset:2px}
+.gm-reglages{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem .9rem;margin-bottom:1rem;font-size:.9rem}
+.gm-reglages label{font-weight:600}
+.gammes select{min-height:44px;padding:8px 12px;border-radius:.6rem;border:1px solid rgba(255,255,255,.16);background-color:rgba(255,255,255,.07);font-size:1rem;color-scheme:dark}
+.gammes option{background:#1d0d33;color:#fff}
+.gm-legende{display:flex;flex-wrap:wrap;gap:.5rem 1.1rem;list-style:none;color:var(--doux);font-size:.85rem}
+.gm-legende li{display:flex;align-items:center;gap:.45rem}
+.gm-legende span{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;color:#0d0218;font-weight:700;line-height:1}
+.gm-t{background:var(--ton)}.gm-d{background:var(--demi)}
+.gm-alerte{margin-bottom:1rem;color:#fca5a5;font-size:.88rem!important}
+.gm-panneau{padding:1.25rem;margin-bottom:1.25rem;border-radius:1rem;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
+.gm-panneau header{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:.75rem 1.25rem;margin-bottom:1rem}
+.gm-panneau header>div{flex:1 1 260px;min-width:0}
+.gm-panneau h3{font-size:1.25rem;font-weight:700}
+.gm-panneau h3 span{font-weight:400;color:var(--doux)}
+.gm-panneau h4{margin-bottom:.5rem;font-size:.82rem;font-weight:600;color:var(--doux)}
+.gm-note{margin-top:.2rem;font-size:.86rem!important;line-height:1.5;color:var(--doux)}
+.gm-ecouter{display:inline-flex;align-items:center;gap:.4rem;min-height:44px;padding:.5rem 1.1rem .5rem .8rem;border:0;border-radius:999px;background:linear-gradient(135deg,#5b2ab5,#cf3594);font-weight:600!important;font-size:.88rem!important;cursor:pointer}
+.gm-ecouter:hover{filter:brightness(1.12)}
+.gm-contenu{display:grid;gap:1.25rem;grid-template-columns:minmax(0,1fr)}
+@container (min-width:760px){.gm-contenu{grid-template-columns:minmax(0,1.55fr) minmax(270px,1fr);align-items:center}}
+.gm-piano{display:block;width:100%;max-width:640px;height:auto;margin-inline:auto;font-family:inherit;user-select:none;-webkit-user-select:none}
+.gm-piano text{text-anchor:middle}
+.gm-ton path,.gm-demi path{fill:none;stroke-width:2.5;stroke-linecap:round}
+.gm-ton path{stroke:var(--ton)}.gm-demi path{stroke:var(--demi)}
+.gm-ton circle{fill:var(--ton)}.gm-demi circle{fill:var(--demi)}
+.gm-ton text,.gm-demi text{fill:#0d0218;font-size:15px;font-weight:700}
+.gm-touche.blanche rect{fill:#fff;stroke:#2a1d40;stroke-width:1.5}
+.gm-touche.noire rect{fill:#1b1328;stroke:#000;stroke-width:1}
+.gm-touche.blanche:not(.dedans) rect{fill:#d9d5e2}
+.gm-touche.noire:not(.dedans) rect{fill:#4a4358}
+.gm-touche.dedans{cursor:pointer}
+.gm-touche circle{fill:var(--violet)}
+.gm-touche.change circle{fill:var(--rose)}
+.gm-touche .gm-degre{fill:#fff;font-size:16px;font-weight:700}
+.gm-touche.noire .gm-degre{font-size:13.5px}
+.gm-touche .gm-lettre{fill:#1b1328;font-size:14px;font-weight:600}
+.gm-touche.noire .gm-lettre{fill:#fff;font-size:12.5px}
+.gm-touche.joue.blanche rect{fill:#ffd9ef}
+.gm-touche.joue.noire rect{fill:#8a2467}
+.gm-intervalle path{fill:none;stroke:#fff;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.gm-intervalle text{fill:#fff;font-size:15px;font-weight:600}
+.gm-intervalles{display:flex;flex-direction:column;gap:.35rem;list-style:none}
+.gm-intervalles button{display:flex;align-items:center;gap:.7rem;width:100%;min-height:44px;padding:.35rem .8rem;border-radius:.6rem;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);text-align:left;font-size:.88rem;cursor:pointer}
+.gm-intervalles button:hover{background:rgba(255,255,255,.1)}
+.gm-intervalles button[aria-pressed=true]{background:rgba(207,53,148,.2);border-color:rgba(207,53,148,.65)}
+.gm-intervalles b{flex:none;min-width:2.9rem;font-weight:700}
+.gm-intervalles .gm-change{color:var(--demi)}
+.gm-nom{flex:1;min-width:0}
+.gm-taille{text-align:right;font-size:.82rem;line-height:1.25;white-space:nowrap}
+.gm-taille small{display:block;font-size:.74rem;color:var(--doux)}
